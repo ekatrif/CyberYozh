@@ -7,6 +7,15 @@ body {
   padding-bottom: 64px;
 }
 
+.post-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.post-link:hover {
+  text-decoration: underline;
+}
+
 :focus-visible {
   outline: 3px solid #0b57d0;
   outline-offset: 3px;
