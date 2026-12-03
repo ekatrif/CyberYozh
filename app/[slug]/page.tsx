@@ -53,7 +53,7 @@ export default async function SlugPage({ params }: { params: Promise<{ slug: str
         <Typography component="p" color="text.secondary" sx={{ mb: 3 }}>
           {post.title}
         </Typography>
-        <CommentList key={route.id} initialComments={comments} />
+        <CommentList key={route.id} postId={route.id} initialComments={comments} />
         <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2, mt: 4 }}>
           <Link href={`/post-${route.id}`}>К публикации</Link>
           <Link href="/">К списку публикаций</Link>
