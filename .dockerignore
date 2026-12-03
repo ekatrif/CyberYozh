@@ -1,0 +1,17 @@
+.git
+.next
+node_modules
+out
+build
+*.tsbuildinfo
+.env*
+!.env.example
+.DS_Store
+npm-debug.log*
+LOG.md
+README.md
+TASK.md
+MINDSET.md
+AGENTS.md
+Extra.md
+reports
