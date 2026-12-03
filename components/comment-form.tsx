@@ -64,7 +64,7 @@ export function CommentForm({
       <Typography component="h2" variant="h5" gutterBottom>
         Оставить комментарий
       </Typography>
-      <Box component="form" onSubmit={handleSubmit} sx={{ display: 'grid', gap: 2 }}>
+      <Box component="form" onSubmit={handleSubmit} aria-busy={submitting} sx={{ display: 'grid', gap: 2 }}>
         <TextField
           label="Имя"
           name="name"
@@ -102,12 +102,20 @@ export function CommentForm({
             type="submit"
             variant="contained"
             disabled={submitting}
-            startIcon={submitting ? <CircularProgress size={18} color="inherit" /> : undefined}
+            sx={{ minHeight: 44 }}
+            startIcon={submitting ? <CircularProgress size={18} color="inherit" aria-hidden="true" /> : undefined}
           >
             {submitting ? 'Отправка…' : 'Отправить комментарий'}
           </Button>
         </Box>
-        {message && <Alert severity={message.severity}>{message.text}</Alert>}
+        <Box component="span" role="status" aria-live="polite" className="visually-hidden">
+          {submitting ? 'Комментарий отправляется' : ''}
+        </Box>
+        {message && (
+          <Alert severity={message.severity} role={message.severity === 'success' ? 'status' : 'alert'}>
+            {message.text}
+          </Alert>
+        )}
       </Box>
     </Box>
   );

@@ -32,6 +32,9 @@ export function CommentList({
   return (
     <>
       <CommentForm postId={postId} onSubmitted={handleSubmitted} />
+      <Typography component="h2" variant="h5" gutterBottom>
+        Комментарии
+      </Typography>
       {comments.length === 0 ? (
         <Alert severity="info">Пока нет комментариев.</Alert>
       ) : (
@@ -40,7 +43,7 @@ export function CommentList({
             <Box component="li" key={key}>
               <Card component="article" variant="outlined">
                 <CardContent>
-                  <Typography component="h2" variant="h6">
+                  <Typography component="h3" variant="h6">
                     {comment.name}
                   </Typography>
                   <MuiLink href={`mailto:${comment.email}`} sx={{ overflowWrap: 'anywhere' }}>

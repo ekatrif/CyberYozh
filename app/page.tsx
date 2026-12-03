@@ -1,10 +1,12 @@
-import Alert from '@mui/material/Alert';
+import { Suspense } from 'react';
 import Container from '@mui/material/Container';
 import Typography from '@mui/material/Typography';
+import { LoadError } from '@/components/load-error';
+import { LoadingState } from '@/components/loading-state';
 import { PostList } from '@/components/post-list';
 import { ApiError, getPosts, type Post } from '@/lib/jsonplaceholder';
 
-export default async function HomePage() {
+async function PostsContent() {
   let posts: Post[];
 
   try {
@@ -14,24 +16,26 @@ export default async function HomePage() {
       throw error;
     }
 
-    return (
-      <Container component="main" maxWidth="md" className="page-shell">
-        <Typography component="h1" variant="h3" gutterBottom>
-          Публикации
-        </Typography>
-        <Alert severity="error">
-          Не удалось загрузить публикации. Обновите страницу и попробуйте ещё раз.
-        </Alert>
-      </Container>
-    );
+    return <LoadError message="Не удалось загрузить публикации." retryHref="/" />;
   }
 
+  return <PostList initialPosts={posts} />;
+}
+
+export default function HomePage() {
   return (
     <Container component="main" maxWidth="md" className="page-shell">
-      <Typography component="h1" variant="h3" gutterBottom>
+      <Typography
+        component="h1"
+        variant="h3"
+        gutterBottom
+        sx={{ fontSize: { xs: '2rem', sm: '3rem' } }}
+      >
         Публикации
       </Typography>
-      <PostList initialPosts={posts} />
+      <Suspense fallback={<LoadingState text="Загрузка публикаций…" />}>
+        <PostsContent />
+      </Suspense>
     </Container>
   );
 }

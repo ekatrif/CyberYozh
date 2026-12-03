@@ -68,7 +68,7 @@ export function PostList({ initialPosts }: { initialPosts: Post[] }) {
 
   return (
     <>
-      <Box component="ul" sx={{ listStyle: 'none', m: 0, p: 0, display: 'grid', gap: 2 }}>
+      <Box component="ul" aria-busy={loading} sx={{ listStyle: 'none', m: 0, p: 0, display: 'grid', gap: 2 }}>
         {posts.map((post) => (
           <Box component="li" key={post.id}>
             <Card variant="outlined">
@@ -97,9 +97,10 @@ export function PostList({ initialPosts }: { initialPosts: Post[] }) {
             variant="contained"
             onClick={loadMore}
             disabled={loading}
-            startIcon={loading ? <CircularProgress size={18} color="inherit" /> : undefined}
+            sx={{ minHeight: 44 }}
+            startIcon={loading ? <CircularProgress size={18} color="inherit" aria-hidden="true" /> : undefined}
           >
-            {loading ? 'Загрузка…' : 'Show More'}
+            {loading ? 'Загрузка…' : error ? 'Повторить' : 'Show More'}
           </Button>
         </Box>
       ) : (
@@ -107,6 +108,9 @@ export function PostList({ initialPosts }: { initialPosts: Post[] }) {
           Все публикации показаны.
         </Typography>
       )}
+      <Box component="span" role="status" aria-live="polite" className="visually-hidden">
+        {loading ? 'Загружаются следующие публикации' : ''}
+      </Box>
     </>
   );
 }
