@@ -31,7 +31,7 @@ export default async function HomePage() {
       <Typography component="h1" variant="h3" gutterBottom>
         Публикации
       </Typography>
-      <PostList posts={posts} />
+      <PostList initialPosts={posts} />
     </Container>
   );
 }
