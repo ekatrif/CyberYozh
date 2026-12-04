@@ -135,7 +135,6 @@ export function CommentForm({
               type="submit"
               variant="contained"
               disabled={submitting}
-              sx={{ minHeight: 44 }}
               startIcon={submitting ? <CircularProgress size={18} color="inherit" aria-hidden="true" /> : undefined}
             >
               {submitting ? messages.submitting : messages.submitComment}

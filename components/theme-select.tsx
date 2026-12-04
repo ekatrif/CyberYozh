@@ -23,7 +23,6 @@ export function ThemeSelect({ locale }: { locale: Locale }) {
         value={mode ?? 'system'}
         disabled={mode === undefined}
         onChange={(event) => setMode(event.target.value as ColorMode)}
-        sx={{ minHeight: 44 }}
       >
         <MenuItem value="system">{messages.themeSystem}</MenuItem>
         <MenuItem value="light">{messages.themeLight}</MenuItem>

@@ -76,30 +76,7 @@ export function PostList({ initialPosts, locale }: { initialPosts: Post[]; local
             <Card
               className="post-card"
               variant="outlined"
-              sx={{
-                height: '100%',
-                transform: 'translateY(0)',
-                transition: 'transform 420ms ease-in-out, box-shadow 420ms ease-in-out, border-color 420ms ease-in-out',
-                '@media (hover: hover)': {
-                  '&:hover': {
-                    transform: 'translateY(-4px)',
-                    borderColor: 'primary.main',
-                    boxShadow: '0 12px 28px rgba(36, 42, 50, 0.09)',
-                  },
-                },
-                '&:focus-within': {
-                  transform: 'translateY(-4px)',
-                  borderColor: 'primary.main',
-                  boxShadow: '0 12px 28px rgba(36, 42, 50, 0.09)',
-                },
-                '.dark &:hover, .dark &:focus-within': {
-                  boxShadow: '0 12px 28px rgba(0, 0, 0, 0.3)',
-                },
-                '@media (prefers-reduced-motion: reduce)': {
-                  transition: 'none',
-                  '&:hover, &:focus-within': { transform: 'none' },
-                },
-              }}
+              sx={{ height: '100%' }}
             >
               <CardContent sx={{ p: { xs: 2.5, sm: 3 }, '&:last-child': { pb: { xs: 2.5, sm: 3 } }, height: '100%', display: 'flex', flexDirection: 'column' }}>
                 <Typography component="p" sx={{ color: 'primary.main', fontSize: '0.75rem', fontWeight: 800, letterSpacing: '0.12em', mb: 1.5 }}>
@@ -129,7 +106,6 @@ export function PostList({ initialPosts, locale }: { initialPosts: Post[]; local
             variant="contained"
             onClick={loadMore}
             disabled={loading}
-            sx={{ minHeight: 44 }}
             startIcon={loading ? <CircularProgress size={18} color="inherit" aria-hidden="true" /> : undefined}
           >
             {loading ? messages.loading : error ? messages.retry : messages.showMore}

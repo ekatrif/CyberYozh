@@ -124,7 +124,6 @@ export default async function SlugPage({ params }: { params: Promise<{ slug: str
           component="a"
           href={`/post-${post.id}-comments`}
           variant="contained"
-          sx={{ minHeight: 44 }}
         >
           {messages.viewComments}
         </Button>

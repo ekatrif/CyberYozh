@@ -4,9 +4,10 @@ import Typography from '@mui/material/Typography';
 export function LoadingState({ text }: { text: string }) {
   return (
     <Box
+      className="loading-surface"
       role="status"
       aria-live="polite"
-      sx={{ p: { xs: 2.5, sm: 3.5 }, border: 1, borderColor: 'divider', borderRadius: 3, bgcolor: 'background.paper', boxShadow: '0 8px 26px rgba(36, 42, 50, 0.035)' }}
+      sx={{ p: { xs: 2.5, sm: 3.5 }, border: 1, borderColor: 'divider', borderRadius: 3, bgcolor: 'background.paper' }}
     >
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 2.5 }}>
         <Box className="loading-emblem" aria-hidden="true" sx={{ bgcolor: 'action.hover' }}>

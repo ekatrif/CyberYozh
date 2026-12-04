@@ -37,7 +37,7 @@ export function LanguageSwitch({ locale }: { locale: Locale }) {
             </Box>
           );
         }}
-        sx={{ minHeight: 44, '& .MuiSelect-select': { py: 1.25 } }}
+        sx={{ '& .MuiSelect-select': { py: 1.25 } }}
       >
         {languageOptions.map((option) => (
           <MenuItem key={option.code} value={option.code}>

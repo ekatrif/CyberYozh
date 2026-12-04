@@ -7,7 +7,7 @@ export function LoadError({ message, retryHref, locale }: { message: string; ret
   return (
     <>
       <Alert severity="error">{message}</Alert>
-      <Button component="a" href={retryHref} variant="outlined" sx={{ mt: 2, minHeight: 44 }}>
+      <Button component="a" href={retryHref} variant="outlined" sx={{ mt: 2 }}>
         {messages.retryLoading}
       </Button>
     </>
