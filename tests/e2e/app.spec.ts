@@ -1,0 +1,135 @@
+import { expect, test } from '@playwright/test';
+
+const mockUrl = 'http://127.0.0.1:4319';
+const items = (page: import('@playwright/test').Page) => page.locator('main ul li');
+
+test.beforeEach(async ({ request }) => {
+  const response = await request.post(`${mockUrl}/__control`, { data: { reset: true } });
+  expect(response.ok()).toBeTruthy();
+});
+
+test('loads 12, 24, then 36 unique posts', async ({ page }) => {
+  await page.goto('/');
+  await expect(items(page)).toHaveCount(12);
+  await page.getByRole('button', { name: 'Show More' }).click();
+  await expect(items(page)).toHaveCount(24);
+  await page.getByRole('button', { name: 'Show More' }).click();
+  await expect(items(page)).toHaveCount(36);
+
+  const hrefs = await page.locator('main li .post-link').evaluateAll((links) =>
+    links.map((link) => link.getAttribute('href')),
+  );
+  expect(hrefs).toEqual(Array.from({ length: 36 }, (_, index) => `/post-${index + 1}`));
+});
+
+test('opens both exact post routes with the selected post and comments', async ({ page }) => {
+  await page.goto('/post-2');
+  await expect(page).toHaveURL(/\/post-2$/);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Тестовая публикация 2');
+  await expect(page.locator('main article')).toContainText('Полный текст публикации 2.');
+  await page.getByRole('link', { name: 'Смотреть комментарии' }).click();
+  await expect(page).toHaveURL(/\/post-2-comments$/);
+  await expect(items(page)).toHaveCount(2);
+  await expect(items(page).first()).toContainText('Комментарий 2-1');
+
+  await page.goto('/post-1-comments');
+  await expect(page).toHaveURL(/\/post-1-comments$/);
+  await expect(items(page).first()).toContainText('Комментарий 1-1');
+});
+
+test('shows a submitted comment immediately and drops it after reload', async ({ page }) => {
+  await page.goto('/post-1-comments');
+  await expect(items(page)).toHaveCount(2);
+  await page.getByRole('textbox', { name: /Имя/ }).fill('Новый автор');
+  await page.getByRole('textbox', { name: /Электронная почта/ }).fill('new@example.com');
+  await page.getByRole('textbox', { name: /Комментарий/ }).fill('Новый комментарий');
+  await page.getByRole('button', { name: 'Отправить комментарий' }).click();
+  await expect(items(page)).toHaveCount(3);
+  await expect(items(page).first()).toContainText('Новый комментарий');
+  await expect(page.getByText('Комментарий добавлен.')).toBeVisible();
+  await page.reload();
+  await expect(items(page)).toHaveCount(2);
+  await expect(page.getByText('Новый комментарий')).toHaveCount(0);
+});
+
+test('retains form fields after a failed POST and succeeds on retry', async ({ page, request }) => {
+  await request.post(`${mockUrl}/__control`, { data: { submit: 'error-once' } });
+  await page.goto('/post-1-comments');
+  const name = page.getByRole('textbox', { name: /Имя/ });
+  const email = page.getByRole('textbox', { name: /Электронная почта/ });
+  const body = page.getByRole('textbox', { name: /Комментарий/ });
+  await name.fill('Сохранённый автор');
+  await email.fill('saved@example.com');
+  await body.fill('Сохранённый текст');
+  await page.getByRole('button', { name: 'Отправить комментарий' }).click();
+  await expect(page.locator('main [role="alert"]')).toContainText('Не удалось отправить комментарий');
+  await expect(name).toHaveValue('Сохранённый автор');
+  await expect(email).toHaveValue('saved@example.com');
+  await expect(body).toHaveValue('Сохранённый текст');
+  await page.getByRole('button', { name: 'Отправить комментарий' }).click();
+  await expect(items(page)).toHaveCount(3);
+  await expect(items(page).first()).toContainText('Сохранённый текст');
+});
+
+test('keeps loaded posts after a network failure and retries the next page', async ({ page, request }) => {
+  await page.goto('/');
+  await expect(items(page)).toHaveCount(12);
+  await request.post(`${mockUrl}/__control`, { data: { posts: 'drop-once' } });
+  await page.getByRole('button', { name: 'Show More' }).click();
+  await expect(page.locator('main [role="alert"]')).toContainText('Не удалось загрузить следующие публикации');
+  await expect(items(page)).toHaveCount(12);
+  await page.getByRole('button', { name: 'Повторить' }).click();
+  await expect(items(page)).toHaveCount(24);
+});
+
+test('handles empty and failed server responses with retry', async ({ page, request }) => {
+  await request.post(`${mockUrl}/__control`, { data: { posts: 'empty' } });
+  await page.goto('/');
+  await expect(page.getByText('Публикаций пока нет.')).toBeVisible();
+
+  await request.post(`${mockUrl}/__control`, { data: { posts: 'error' } });
+  await page.goto('/');
+  await expect(page.locator('main [role="alert"]')).toContainText('Не удалось загрузить публикации');
+  await request.post(`${mockUrl}/__control`, { data: { reset: true } });
+  await page.getByRole('link', { name: 'Повторить загрузку' }).click();
+  await expect(items(page)).toHaveCount(12);
+
+  await request.post(`${mockUrl}/__control`, { data: { post: 'error' } });
+  await page.goto('/post-1');
+  await expect(page.locator('main [role="alert"]')).toContainText('Не удалось загрузить публикацию');
+  await request.post(`${mockUrl}/__control`, { data: { reset: true } });
+  await page.getByRole('link', { name: 'Повторить загрузку' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Тестовая публикация 1');
+
+  await request.post(`${mockUrl}/__control`, { data: { comments: 'empty' } });
+  await page.goto('/post-1-comments');
+  await expect(page.getByText('Пока нет комментариев.')).toBeVisible();
+  await request.post(`${mockUrl}/__control`, { data: { comments: 'error' } });
+  await page.goto('/post-1-comments');
+  await expect(page.locator('main [role="alert"]')).toContainText('Не удалось загрузить комментарии');
+  await request.post(`${mockUrl}/__control`, { data: { reset: true } });
+  await page.getByRole('link', { name: 'Повторить загрузку' }).click();
+  await expect(items(page)).toHaveCount(2);
+});
+
+test('returns 404 for invalid or missing IDs', async ({ page }) => {
+  for (const route of ['/post-0', '/post-abc', '/post-999999', '/post-01-comments']) {
+    const response = await page.goto(route);
+    expect(response?.status()).toBe(404);
+    await expect(page.getByRole('heading', { name: 'Страница не найдена' })).toBeVisible();
+  }
+});
+
+test('supports mobile widths and keyboard navigation', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto('/');
+  await expect(items(page)).toHaveCount(12);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  await page.keyboard.press('Tab');
+  await expect(page.locator('header a')).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(page.locator('main li .post-link').first()).toBeFocused();
+  await expect(items(page).first().locator('.post-card')).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 0, -4)');
+  await page.setViewportSize({ width: 390, height: 844 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+});

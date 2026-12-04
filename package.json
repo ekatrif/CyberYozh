@@ -7,7 +7,10 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "test:unit": "vitest run",
+    "test:e2e": "playwright test",
+    "test:smoke": "E2E_LIVE=1 playwright test"
   },
   "dependencies": {
     "@emotion/cache": "11.14.0",
@@ -20,11 +23,14 @@
     "react-dom": "19.3.1"
   },
   "devDependencies": {
+    "@playwright/test": "1.64.1",
     "@types/node": "20.19.43",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "eslint": "9.39.5",
     "eslint-config-next": "16.5.0",
-    "typescript": "6.0.2"
+    "typescript": "6.0.2",
+    "vite": "6.4.6",
+    "vitest": "4.1.12"
   }
 }

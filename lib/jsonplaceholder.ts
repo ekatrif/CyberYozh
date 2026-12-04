@@ -1,4 +1,4 @@
-const API_BASE = 'https://jsonplaceholder.typicode.com';
+const API_BASE = process.env.NEXT_PUBLIC_JSONPLACEHOLDER_URL ?? 'https://jsonplaceholder.typicode.com';
 
 export type Post = {
   userId: number;
