@@ -11,9 +11,9 @@ test.beforeEach(async ({ request }) => {
 test('loads 12, 24, then 36 unique posts', async ({ page }) => {
   await page.goto('/');
   await expect(items(page)).toHaveCount(12);
-  await page.getByRole('button', { name: 'Show More' }).click();
+  await page.getByRole('button', { name: 'Показать ещё' }).click();
   await expect(items(page)).toHaveCount(24);
-  await page.getByRole('button', { name: 'Show More' }).click();
+  await page.getByRole('button', { name: 'Показать ещё' }).click();
   await expect(items(page)).toHaveCount(36);
 
   const hrefs = await page.locator('main li .post-link').evaluateAll((links) =>
@@ -75,7 +75,7 @@ test('keeps loaded posts after a network failure and retries the next page', asy
   await page.goto('/');
   await expect(items(page)).toHaveCount(12);
   await request.post(`${mockUrl}/__control`, { data: { posts: 'drop-once' } });
-  await page.getByRole('button', { name: 'Show More' }).click();
+  await page.getByRole('button', { name: 'Показать ещё' }).click();
   await expect(page.locator('main [role="alert"]')).toContainText('Не удалось загрузить следующие публикации');
   await expect(items(page)).toHaveCount(12);
   await page.getByRole('button', { name: 'Повторить' }).click();
@@ -129,6 +129,8 @@ test('supports mobile widths and keyboard navigation', async ({ page }) => {
   await expect(page.locator('header a')).toBeFocused();
   await page.keyboard.press('Tab');
   await expect(page.getByRole('combobox', { name: 'Тема' })).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('combobox', { name: 'Язык: Русский' })).toBeFocused();
   await page.keyboard.press('Tab');
   await expect(page.locator('main li .post-link').first()).toBeFocused();
   await expect(items(page).first().locator('.post-card')).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 0, -4)');

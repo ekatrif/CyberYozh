@@ -10,22 +10,34 @@ import CircularProgress from '@mui/material/CircularProgress';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import { submitComment, type Comment } from '@/lib/jsonplaceholder';
+import { getMessages, type Locale } from '@/lib/i18n';
 
 type FormMessage = { severity: 'error' | 'success'; text: string };
+type FieldName = 'name' | 'email' | 'body';
+type ValidationErrors = Partial<Record<FieldName, string>>;
 
 export function CommentForm({
   postId,
   onSubmitted,
+  locale,
 }: {
   postId: number;
   onSubmitted: (comment: Comment) => void;
+  locale: Locale;
 }) {
+  const messages = getMessages(locale);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [body, setBody] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [message, setMessage] = useState<FormMessage | null>(null);
+  const [validationErrors, setValidationErrors] = useState<ValidationErrors>({});
   const busy = useRef(false);
+
+  function clearFieldError(field: FieldName) {
+    setValidationErrors((current) => ({ ...current, [field]: undefined }));
+    setMessage(null);
+  }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -34,8 +46,17 @@ export function CommentForm({
     }
 
     const input = { name: name.trim(), email: email.trim(), body: body.trim() };
-    if (!input.name || !input.email || !input.body) {
-      setMessage({ severity: 'error', text: 'Заполните имя, электронную почту и текст комментария.' });
+    const emailField = event.currentTarget.elements.namedItem('email') as HTMLInputElement | null;
+    const errors: ValidationErrors = {
+      name: input.name ? undefined : messages.nameRequired,
+      email: !input.email ? messages.emailRequired : emailField?.validity.typeMismatch ? messages.emailInvalid : undefined,
+      body: input.body ? undefined : messages.commentRequired,
+    };
+    setValidationErrors(errors);
+    const firstInvalid = (['name', 'email', 'body'] as const).find((field) => errors[field]);
+    if (firstInvalid) {
+      setMessage({ severity: 'error', text: messages.commentValidationError });
+      (event.currentTarget.elements.namedItem(firstInvalid) as HTMLElement | null)?.focus();
       return;
     }
 
@@ -51,10 +72,10 @@ export function CommentForm({
       setBody('');
       setMessage({
         severity: 'success',
-        text: 'Комментарий добавлен.',
+        text: messages.commentSuccess,
       });
     } catch {
-      setMessage({ severity: 'error', text: 'Не удалось отправить комментарий. Попробуйте ещё раз.' });
+      setMessage({ severity: 'error', text: messages.commentSubmitError });
     } finally {
       busy.current = false;
       setSubmitting(false);
@@ -65,38 +86,44 @@ export function CommentForm({
     <Card component="section" variant="outlined" sx={{ mb: { xs: 4, sm: 5 } }}>
       <CardContent sx={{ p: { xs: 2.5, sm: 4 }, '&:last-child': { pb: { xs: 2.5, sm: 4 } } }}>
         <Typography component="h2" variant="h2" sx={{ fontSize: { xs: '1.65rem', sm: '2rem' }, mb: 1 }}>
-          Оставить комментарий
+          {messages.commentFormTitle}
         </Typography>
         <Typography component="p" color="text.secondary" sx={{ mb: 3 }}>
-          Поделитесь мнением о публикации.
+          {messages.commentFormDescription}
         </Typography>
-        <Box component="form" onSubmit={handleSubmit} aria-busy={submitting} sx={{ display: 'grid', gap: 2.5 }}>
+        <Box component="form" onSubmit={handleSubmit} noValidate aria-busy={submitting} sx={{ display: 'grid', gap: 2.5 }}>
           <TextField
-            label="Имя"
+            label={messages.name}
             name="name"
             value={name}
-            onChange={(event) => setName(event.target.value)}
+            onChange={(event) => { setName(event.target.value); clearFieldError('name'); }}
+            error={Boolean(validationErrors.name)}
+            helperText={validationErrors.name}
             autoComplete="name"
             required
             fullWidth
             disabled={submitting}
           />
           <TextField
-            label="Электронная почта"
+            label={messages.email}
             name="email"
             type="email"
             value={email}
-            onChange={(event) => setEmail(event.target.value)}
+            onChange={(event) => { setEmail(event.target.value); clearFieldError('email'); }}
+            error={Boolean(validationErrors.email)}
+            helperText={validationErrors.email}
             autoComplete="email"
             required
             fullWidth
             disabled={submitting}
           />
           <TextField
-            label="Комментарий"
+            label={messages.comment}
             name="body"
             value={body}
-            onChange={(event) => setBody(event.target.value)}
+            onChange={(event) => { setBody(event.target.value); clearFieldError('body'); }}
+            error={Boolean(validationErrors.body)}
+            helperText={validationErrors.body}
             multiline
             minRows={4}
             required
@@ -111,11 +138,11 @@ export function CommentForm({
               sx={{ minHeight: 44 }}
               startIcon={submitting ? <CircularProgress size={18} color="inherit" aria-hidden="true" /> : undefined}
             >
-              {submitting ? 'Отправка…' : 'Отправить комментарий'}
+              {submitting ? messages.submitting : messages.submitComment}
             </Button>
           </Box>
           <Box component="span" role="status" aria-live="polite" className="visually-hidden">
-            {submitting ? 'Комментарий отправляется' : ''}
+            {submitting ? messages.commentSubmitting : ''}
           </Box>
           {message && (
             <Alert severity={message.severity} role={message.severity === 'success' ? 'status' : 'alert'}>

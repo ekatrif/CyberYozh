@@ -1,0 +1,53 @@
+'use client';
+
+import Box from '@mui/material/Box';
+import FormControl from '@mui/material/FormControl';
+import MenuItem from '@mui/material/MenuItem';
+import Select from '@mui/material/Select';
+import { getMessages, LOCALE_COOKIE, type Locale } from '@/lib/i18n';
+
+const languageOptions: { code: Locale; flag: string; name: string }[] = [
+  { code: 'ru', flag: '🇷🇺', name: 'Русский' },
+  { code: 'en', flag: '🇬🇧', name: 'English' },
+];
+
+export function LanguageSwitch({ locale }: { locale: Locale }) {
+  const messages = getMessages(locale);
+  const selected = languageOptions.find((option) => option.code === locale)!;
+
+  function changeLanguage(nextLocale: Locale) {
+    if (nextLocale === locale) return;
+    const secure = location.protocol === 'https:' ? '; Secure' : '';
+    document.cookie = `${LOCALE_COOKIE}=${nextLocale}; Path=/; Max-Age=31536000; SameSite=Lax${secure}`;
+    location.reload();
+  }
+
+  return (
+    <FormControl size="small" sx={{ minWidth: 100 }}>
+      <Select
+        value={locale}
+        onChange={(event) => changeLanguage(event.target.value as Locale)}
+        aria-label={`${messages.language}: ${selected.name}`}
+        renderValue={(value) => {
+          const option = languageOptions.find((item) => item.code === value)!;
+          return (
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
+              <span aria-hidden="true">{option.flag}</span>
+              <span>{option.code.toUpperCase()}</span>
+            </Box>
+          );
+        }}
+        sx={{ minHeight: 44, '& .MuiSelect-select': { py: 1.25 } }}
+      >
+        {languageOptions.map((option) => (
+          <MenuItem key={option.code} value={option.code}>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+              <span aria-hidden="true">{option.flag}</span>
+              <span>{option.name}</span>
+            </Box>
+          </MenuItem>
+        ))}
+      </Select>
+    </FormControl>
+  );
+}

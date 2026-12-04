@@ -12,9 +12,12 @@ import { LoadError } from '@/components/load-error';
 import { LoadingState } from '@/components/loading-state';
 import { PageHeading } from '@/components/page-heading';
 import { ApiError, getComments, getPost, type Comment, type Post } from '@/lib/jsonplaceholder';
+import { getLocale } from '@/lib/get-locale';
+import { formatMessage, getMessages, type Locale } from '@/lib/i18n';
 import { parsePostSlug } from '@/lib/routes';
 
-async function CommentsContent({ postId }: { postId: number }) {
+async function CommentsContent({ postId, locale }: { postId: number; locale: Locale }) {
+  const messages = getMessages(locale);
   let comments: Comment[];
   try {
     comments = await getComments(postId);
@@ -25,16 +28,19 @@ async function CommentsContent({ postId }: { postId: number }) {
 
     return (
       <LoadError
-        message="Не удалось загрузить комментарии."
+        message={messages.commentsError}
         retryHref={`/post-${postId}-comments`}
+        locale={locale}
       />
     );
   }
 
-  return <CommentList key={postId} postId={postId} initialComments={comments} />;
+  return <CommentList key={postId} postId={postId} initialComments={comments} locale={locale} />;
 }
 
 export default async function SlugPage({ params }: { params: Promise<{ slug: string }> }) {
+  const locale = await getLocale();
+  const messages = getMessages(locale);
   const { slug } = await params;
   const route = parsePostSlug(slug);
   if (!route) {
@@ -53,10 +59,10 @@ export default async function SlugPage({ params }: { params: Promise<{ slug: str
 
       return (
         <Container component="main" maxWidth={false} className="page-shell">
-          <PageHeading eyebrow={`Публикация № ${route.id}`} title="Комментарии" />
-          <LoadError message="Не удалось загрузить комментарии." retryHref={`/post-${route.id}-comments`} />
+          <PageHeading eyebrow={formatMessage(messages.postNumber, route.id)} title={messages.comments} />
+          <LoadError message={messages.commentsError} retryHref={`/post-${route.id}-comments`} locale={locale} />
           <Box sx={{ mt: 3 }}>
-            <Link className="subtle-link" href="/">К списку публикаций</Link>
+            <Link className="subtle-link" href="/">{messages.backToPosts}</Link>
           </Box>
         </Container>
       );
@@ -68,13 +74,13 @@ export default async function SlugPage({ params }: { params: Promise<{ slug: str
 
     return (
       <Container component="main" maxWidth={false} className="page-shell">
-        <PageHeading eyebrow={`Публикация № ${route.id}`} title="Комментарии" description={post.title} />
-        <Suspense fallback={<LoadingState text="Загрузка комментариев…" />}>
-          <CommentsContent postId={route.id} />
+        <PageHeading eyebrow={formatMessage(messages.postNumber, route.id)} title={messages.comments} description={post.title} />
+        <Suspense fallback={<LoadingState text={messages.loadingComments} />}>
+          <CommentsContent postId={route.id} locale={locale} />
         </Suspense>
         <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 3, mt: 5 }}>
-          <Link className="subtle-link" href={`/post-${route.id}`}>К публикации</Link>
-          <Link className="subtle-link" href="/">К списку публикаций</Link>
+          <Link className="subtle-link" href={`/post-${route.id}`}>{messages.backToPost}</Link>
+          <Link className="subtle-link" href="/">{messages.backToPosts}</Link>
         </Box>
       </Container>
     );
@@ -90,10 +96,10 @@ export default async function SlugPage({ params }: { params: Promise<{ slug: str
 
     return (
       <Container component="main" maxWidth={false} className="page-shell">
-        <PageHeading eyebrow="Публикация" title={`Публикация ${route.id}`} />
-        <LoadError message="Не удалось загрузить публикацию." retryHref={`/post-${route.id}`} />
+        <PageHeading eyebrow={messages.post} title={formatMessage(messages.postFallbackTitle, route.id)} />
+        <LoadError message={messages.postError} retryHref={`/post-${route.id}`} locale={locale} />
         <Box sx={{ mt: 3 }}>
-          <Link className="subtle-link" href="/">К списку публикаций</Link>
+          <Link className="subtle-link" href="/">{messages.backToPosts}</Link>
         </Box>
       </Container>
     );
@@ -105,7 +111,7 @@ export default async function SlugPage({ params }: { params: Promise<{ slug: str
 
   return (
     <Container component="main" maxWidth={false} className="page-shell">
-      <PageHeading eyebrow={`Публикация № ${post.id}`} title={post.title} />
+      <PageHeading eyebrow={formatMessage(messages.postNumber, post.id)} title={post.title} />
       <Card component="article" variant="outlined">
         <CardContent sx={{ p: { xs: 3, sm: 5 }, '&:last-child': { pb: { xs: 3, sm: 5 } } }}>
           <Typography component="p" sx={{ whiteSpace: 'pre-line', fontSize: { xs: '1.08rem', sm: '1.18rem' }, maxWidth: '68ch' }}>
@@ -120,9 +126,9 @@ export default async function SlugPage({ params }: { params: Promise<{ slug: str
           variant="contained"
           sx={{ minHeight: 44 }}
         >
-          Смотреть комментарии
+          {messages.viewComments}
         </Button>
-        <Link className="subtle-link" href="/">К списку публикаций</Link>
+        <Link className="subtle-link" href="/">{messages.backToPosts}</Link>
       </Box>
     </Container>
   );

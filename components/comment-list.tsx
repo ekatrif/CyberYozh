@@ -9,16 +9,20 @@ import MuiLink from '@mui/material/Link';
 import Typography from '@mui/material/Typography';
 import { CommentForm } from '@/components/comment-form';
 import type { Comment } from '@/lib/jsonplaceholder';
+import { getMessages, type Locale } from '@/lib/i18n';
 
 type VisibleComment = { key: string; data: Comment };
 
 export function CommentList({
   postId,
   initialComments,
+  locale,
 }: {
   postId: number;
   initialComments: Comment[];
+  locale: Locale;
 }) {
+  const messages = getMessages(locale);
   const [comments, setComments] = useState<VisibleComment[]>(() =>
     initialComments.map((comment, index) => ({ key: `initial-${index}-${comment.id}`, data: comment })),
   );
@@ -31,12 +35,12 @@ export function CommentList({
 
   return (
     <>
-      <CommentForm postId={postId} onSubmitted={handleSubmitted} />
+      <CommentForm postId={postId} onSubmitted={handleSubmitted} locale={locale} />
       <Typography component="h2" variant="h2" sx={{ fontSize: { xs: '1.8rem', sm: '2.2rem' }, mb: 3 }}>
-        Комментарии <Box component="span" sx={{ color: 'text.secondary', fontFamily: 'inherit', fontSize: '0.65em' }}>({comments.length})</Box>
+        {messages.comments} <Box component="span" sx={{ color: 'text.secondary', fontFamily: 'inherit', fontSize: '0.65em' }}>({comments.length})</Box>
       </Typography>
       {comments.length === 0 ? (
-        <Alert severity="info">Пока нет комментариев.</Alert>
+        <Alert severity="info">{messages.commentsEmpty}</Alert>
       ) : (
         <Box component="ul" sx={{ listStyle: 'none', m: 0, p: 0, display: 'grid', gap: 2.5 }}>
           {comments.map(({ key, data: comment }) => (

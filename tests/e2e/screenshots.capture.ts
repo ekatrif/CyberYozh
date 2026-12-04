@@ -29,6 +29,10 @@ test('capture the main pages with synthetic data', async ({ page, request }) => 
 
   await page.setViewportSize({ width: 390, height: 844 });
   await capture(page, 'home-mobile.jpg');
+  await page.getByRole('combobox', { name: 'Язык: Русский' }).click();
+  await expect(page.getByRole('option', { name: 'English' })).toBeVisible();
+  await capture(page, 'language-menu-mobile.jpg');
+  await page.keyboard.press('Escape');
 
   await page.setViewportSize({ width: 1440, height: 600 });
   await page.goto('/post-2');
@@ -61,4 +65,22 @@ test('capture the main pages with synthetic data', async ({ page, request }) => 
   await page.goto('/post-2');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Тестовая публикация 2');
   await capture(page, 'post-dark-desktop.jpg');
+
+  await page.getByRole('combobox', { name: 'Язык: Русский' }).click();
+  await page.getByRole('option', { name: 'English' }).click();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await page.getByRole('combobox', { name: 'Theme' }).click();
+  await page.getByRole('option', { name: 'Light' }).click();
+  await page.goto('/');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Post feed');
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await capture(page, 'home-en-desktop.jpg');
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await capture(page, 'home-en-mobile.jpg');
+
+  await page.setViewportSize({ width: 1440, height: 1350 });
+  await page.goto('/post-2-comments');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Comments');
+  await capture(page, 'comments-en-desktop.jpg');
 });

@@ -5,24 +5,27 @@ import InitColorSchemeScript from '@mui/material/InitColorSchemeScript';
 import { Manrope } from 'next/font/google';
 import { AppThemeProvider } from '@/components/theme-provider';
 import { SiteHeader } from '@/components/site-header';
+import { getLocale } from '@/lib/get-locale';
+import { getMessages } from '@/lib/i18n';
 import './globals.css';
 
 const manrope = Manrope({ subsets: ['latin', 'cyrillic'], display: 'swap', variable: '--font-manrope' });
 
-export const metadata: Metadata = {
-  title: 'Публикации',
-  description: 'Публикации и обсуждения',
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const messages = getMessages(await getLocale());
+  return { title: messages.metadataTitle, description: messages.metadataDescription };
+}
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  const locale = await getLocale();
   return (
-    <html lang="ru" className={manrope.variable} suppressHydrationWarning>
+    <html lang={locale} className={manrope.variable} suppressHydrationWarning>
       <body>
         <InitColorSchemeScript attribute="class" defaultMode="system" />
         <AppRouterCacheProvider>
           <AppThemeProvider>
             <CssBaseline />
-            <SiteHeader />
+            <SiteHeader locale={locale} />
             {children}
           </AppThemeProvider>
         </AppRouterCacheProvider>

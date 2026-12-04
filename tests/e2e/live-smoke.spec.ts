@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 test('real JSONPlaceholder keeps a new comment only until reload', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('main ul li')).toHaveCount(12);
-  await page.getByRole('button', { name: 'Show More' }).click();
+  await page.getByRole('button', { name: 'Показать ещё' }).click();
   await expect(page.locator('main ul li')).toHaveCount(24);
   await page.goto('/post-1');
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();

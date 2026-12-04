@@ -5,8 +5,11 @@ import { LoadingState } from '@/components/loading-state';
 import { PageHeading } from '@/components/page-heading';
 import { PostList } from '@/components/post-list';
 import { ApiError, getPosts, type Post } from '@/lib/jsonplaceholder';
+import { getLocale } from '@/lib/get-locale';
+import { getMessages, type Locale } from '@/lib/i18n';
 
-async function PostsContent() {
+async function PostsContent({ locale }: { locale: Locale }) {
+  const messages = getMessages(locale);
   let posts: Post[];
 
   try {
@@ -16,22 +19,24 @@ async function PostsContent() {
       throw error;
     }
 
-    return <LoadError message="Не удалось загрузить публикации." retryHref="/" />;
+    return <LoadError message={messages.postsError} retryHref="/" locale={locale} />;
   }
 
-  return <PostList initialPosts={posts} />;
+  return <PostList initialPosts={posts} locale={locale} />;
 }
 
-export default function HomePage() {
+export default async function HomePage() {
+  const locale = await getLocale();
+  const messages = getMessages(locale);
   return (
     <Container component="main" maxWidth={false} className="page-shell">
       <PageHeading
-        eyebrow="Тестовое задание (Next.js)"
-        title="Лента публикаций"
-        description="Выберите запись, чтобы прочитать её целиком и присоединиться к обсуждению."
+        eyebrow={messages.homeEyebrow}
+        title={messages.homeTitle}
+        description={messages.homeDescription}
       />
-      <Suspense fallback={<LoadingState text="Загрузка публикаций…" />}>
-        <PostsContent />
+      <Suspense fallback={<LoadingState text={messages.loadingPosts} />}>
+        <PostsContent locale={locale} />
       </Suspense>
     </Container>
   );

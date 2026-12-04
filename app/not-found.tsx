@@ -1,12 +1,15 @@
 import Container from '@mui/material/Container';
 import Link from 'next/link';
 import { PageHeading } from '@/components/page-heading';
+import { getLocale } from '@/lib/get-locale';
+import { getMessages } from '@/lib/i18n';
 
-export default function NotFound() {
+export default async function NotFound() {
+  const messages = getMessages(await getLocale());
   return (
     <Container component="main" maxWidth={false} className="page-shell">
-      <PageHeading eyebrow="Ошибка 404" title="Страница не найдена" description="Проверьте адрес публикации и попробуйте ещё раз." />
-      <Link className="subtle-link" href="/">К списку публикаций</Link>
+      <PageHeading eyebrow={messages.notFoundEyebrow} title={messages.notFoundTitle} description={messages.notFoundDescription} />
+      <Link className="subtle-link" href="/">{messages.backToPosts}</Link>
     </Container>
   );
 }

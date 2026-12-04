@@ -10,6 +10,7 @@ import CircularProgress from '@mui/material/CircularProgress';
 import Typography from '@mui/material/Typography';
 import Link from 'next/link';
 import { getPosts, type Post } from '@/lib/jsonplaceholder';
+import { getMessages, type Locale } from '@/lib/i18n';
 
 const EXCERPT_LENGTH = 120;
 const PAGE_SIZE = 12;
@@ -21,7 +22,8 @@ function excerpt(body: string): string {
     : text;
 }
 
-export function PostList({ initialPosts }: { initialPosts: Post[] }) {
+export function PostList({ initialPosts, locale }: { initialPosts: Post[]; locale: Locale }) {
+  const messages = getMessages(locale);
   const [posts, setPosts] = useState(initialPosts);
   const [offset, setOffset] = useState(initialPosts.length);
   const [hasMore, setHasMore] = useState(initialPosts.length === PAGE_SIZE);
@@ -63,7 +65,7 @@ export function PostList({ initialPosts }: { initialPosts: Post[] }) {
   }
 
   if (posts.length === 0) {
-    return <Alert severity="info">Публикаций пока нет.</Alert>;
+    return <Alert severity="info">{messages.postsEmpty}</Alert>;
   }
 
   return (
@@ -118,7 +120,7 @@ export function PostList({ initialPosts }: { initialPosts: Post[] }) {
       </Box>
       {error && (
         <Alert severity="error" sx={{ mt: 3 }}>
-          Не удалось загрузить следующие публикации. Попробуйте ещё раз.
+          {messages.morePostsError}
         </Alert>
       )}
       {hasMore ? (
@@ -130,16 +132,16 @@ export function PostList({ initialPosts }: { initialPosts: Post[] }) {
             sx={{ minHeight: 44 }}
             startIcon={loading ? <CircularProgress size={18} color="inherit" aria-hidden="true" /> : undefined}
           >
-            {loading ? 'Загрузка…' : error ? 'Повторить' : 'Show More'}
+            {loading ? messages.loading : error ? messages.retry : messages.showMore}
           </Button>
         </Box>
       ) : (
         <Typography component="p" color="text.secondary" sx={{ mt: 3, textAlign: 'center' }}>
-          Все публикации показаны.
+          {messages.allPostsShown}
         </Typography>
       )}
       <Box component="span" role="status" aria-live="polite" className="visually-hidden">
-        {loading ? 'Загружаются следующие публикации' : ''}
+        {loading ? messages.loadingMorePosts : ''}
       </Box>
     </>
   );
