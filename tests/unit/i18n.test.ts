@@ -1,0 +1,25 @@
+import { describe, expect, it } from 'vitest';
+import { parseLocale, parsePreferredLocale } from '../../lib/i18n';
+
+describe('locale selection', () => {
+  it('accepts only supported explicit locale values', () => {
+    expect(parseLocale('ru')).toBe('ru');
+    expect(parseLocale('en')).toBe('en');
+    expect(parseLocale('de')).toBeNull();
+    expect(parseLocale(undefined)).toBeNull();
+  });
+
+  it('uses the highest supported browser preference and language variants', () => {
+    expect(parsePreferredLocale('en-US,en;q=0.9,ru;q=0.8')).toBe('en');
+    expect(parsePreferredLocale('ru-RU,ru;q=0.9,en;q=0.8')).toBe('ru');
+    expect(parsePreferredLocale('de-DE,fr-FR;q=0.9,en-GB;q=0.6,ru;q=0.7')).toBe('ru');
+    expect(parsePreferredLocale('en;q=0.4,ru;q=0.9')).toBe('ru');
+  });
+
+  it('ignores unavailable or rejected language ranges', () => {
+    expect(parsePreferredLocale('en;q=0,ru;q=0.5')).toBe('ru');
+    expect(parsePreferredLocale('en;q=invalid,ru;q=0.5')).toBe('ru');
+    expect(parsePreferredLocale('de-DE,fr-FR')).toBeNull();
+    expect(parsePreferredLocale(null)).toBeNull();
+  });
+});

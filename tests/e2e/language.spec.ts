@@ -7,6 +7,38 @@ test.beforeEach(async ({ request }) => {
   expect(response.ok()).toBeTruthy();
 });
 
+test.describe('first visit language', () => {
+  test.use({ locale: 'en-US' });
+
+  test('uses browser language and keeps an explicit choice', async ({ page, request }) => {
+    for (const route of ['/', '/post-2', '/post-2-comments']) {
+      const response = await page.goto(route);
+      expect(response?.status()).toBe(200);
+      expect(await response?.text()).toMatch(/<html[^>]*lang="en"/);
+      await expect(page).toHaveTitle('Posts');
+    }
+
+    const missing = await page.goto('/post-0');
+    expect(missing?.status()).toBe(404);
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+
+    await page.context().addCookies([{ name: 'ui-locale', value: 'ru', url: 'http://127.0.0.1:4320' }]);
+    await page.goto('/post-2-comments');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'ru');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Комментарии');
+
+    await page.context().addCookies([{ name: 'ui-locale', value: 'de', url: 'http://127.0.0.1:4320' }]);
+    await page.goto('/');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+
+    const fallback = await request.get('http://127.0.0.1:4320/', {
+      headers: { 'Accept-Language': 'de-DE,fr-FR;q=0.9' },
+    });
+    expect(fallback.status()).toBe(200);
+    expect(await fallback.text()).toMatch(/<html[^>]*lang="ru"/);
+  });
+});
+
 test('renders the selected language in initial HTML, metadata, and every exact route', async ({ page }) => {
   await page.context().addCookies([{ name: 'ui-locale', value: 'en', url: 'http://127.0.0.1:4320' }]);
 

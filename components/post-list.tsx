@@ -9,11 +9,11 @@ import CardContent from '@mui/material/CardContent';
 import CircularProgress from '@mui/material/CircularProgress';
 import Typography from '@mui/material/Typography';
 import Link from 'next/link';
+import { POSTS_PAGE_SIZE } from '@/lib/constants';
 import { getPosts, type Post } from '@/lib/jsonplaceholder';
 import { getMessages, type Locale } from '@/lib/i18n';
 
 const EXCERPT_LENGTH = 120;
-const PAGE_SIZE = 12;
 
 function excerpt(body: string): string {
   const text = body.trim().replace(/\s+/g, ' ');
@@ -26,7 +26,7 @@ export function PostList({ initialPosts, locale }: { initialPosts: Post[]; local
   const messages = getMessages(locale);
   const [posts, setPosts] = useState(initialPosts);
   const [offset, setOffset] = useState(initialPosts.length);
-  const [hasMore, setHasMore] = useState(initialPosts.length === PAGE_SIZE);
+  const [hasMore, setHasMore] = useState(initialPosts.length === POSTS_PAGE_SIZE);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(false);
   const busy = useRef(false);
@@ -41,7 +41,7 @@ export function PostList({ initialPosts, locale }: { initialPosts: Post[]; local
     setError(false);
 
     try {
-      const page = (await getPosts(offset, PAGE_SIZE)).slice(0, PAGE_SIZE);
+      const page = (await getPosts(offset, POSTS_PAGE_SIZE)).slice(0, POSTS_PAGE_SIZE);
 
       setPosts((current) => {
         const seen = new Set(current.map((post) => post.id));
@@ -55,7 +55,7 @@ export function PostList({ initialPosts, locale }: { initialPosts: Post[]; local
         return [...current, ...unique];
       });
       setOffset(offset + page.length);
-      setHasMore(page.length === PAGE_SIZE);
+      setHasMore(page.length === POSTS_PAGE_SIZE);
     } catch {
       setError(true);
     } finally {

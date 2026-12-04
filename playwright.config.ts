@@ -17,6 +17,7 @@ export default defineConfig({
   use: {
     baseURL: appUrl,
     browserName: 'chromium',
+    locale: 'ru-RU',
     headless: true,
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',

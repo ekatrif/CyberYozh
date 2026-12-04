@@ -1,3 +1,5 @@
+import { POSTS_PAGE_SIZE } from './constants';
+
 const API_BASE = process.env.NEXT_PUBLIC_JSONPLACEHOLDER_URL ?? 'https://jsonplaceholder.typicode.com';
 
 export type Post = {
@@ -93,7 +95,7 @@ async function requestJson(path: string, init: RequestInit = {}): Promise<unknow
   }
 }
 
-export async function getPosts(offset = 0, limit = 12, signal?: AbortSignal): Promise<Post[]> {
+export async function getPosts(offset = 0, limit = POSTS_PAGE_SIZE, signal?: AbortSignal): Promise<Post[]> {
   if (!Number.isSafeInteger(offset) || offset < 0 || !isPositiveId(limit)) {
     throw new RangeError('Параметры страницы должны быть целыми положительными числами.');
   }

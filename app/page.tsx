@@ -13,7 +13,7 @@ async function PostsContent({ locale }: { locale: Locale }) {
   let posts: Post[];
 
   try {
-    posts = await getPosts(0, 12);
+    posts = await getPosts();
   } catch (error) {
     if (!(error instanceof ApiError)) {
       throw error;
