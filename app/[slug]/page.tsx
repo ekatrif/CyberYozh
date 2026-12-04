@@ -15,7 +15,7 @@ import { PageHeading } from '@/components/page-heading';
 import { ApiError, getComments, getPost, type Comment, type Post } from '@/lib/jsonplaceholder';
 import { getLocale } from '@/lib/get-locale';
 import { formatMessage, getMessages, type Locale } from '@/lib/i18n';
-import { parsePostSlug } from '@/lib/routes';
+import { commentsHref, parsePostSlug, postHref } from '@/lib/routes';
 
 async function CommentsContent({ postId, locale }: { postId: number; locale: Locale }) {
   const messages = getMessages(locale);
@@ -30,7 +30,7 @@ async function CommentsContent({ postId, locale }: { postId: number; locale: Loc
     return (
       <LoadError
         message={messages.commentsError}
-        retryHref={`/post-${postId}-comments`}
+        retryHref={commentsHref(postId)}
         locale={locale}
       />
     );
@@ -65,7 +65,7 @@ export default async function SlugPage({ params }: { params: Promise<{ slug: str
         />
         <LoadError
           message={messages.postError}
-          retryHref={`/post-${route.id}${commentsPage ? '-comments' : ''}`}
+          retryHref={commentsPage ? commentsHref(route.id) : postHref(route.id)}
           locale={locale}
         />
         <Box sx={{ mt: 3 }}>
@@ -87,7 +87,7 @@ export default async function SlugPage({ params }: { params: Promise<{ slug: str
           <CommentsContent postId={route.id} locale={locale} />
         </Suspense>
         <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 3, mt: 5 }}>
-          <Link className="subtle-link" href={`/post-${route.id}`} prefetch={false}>
+          <Link className="subtle-link" href={postHref(route.id)} prefetch={false}>
             {messages.backToPost}<NavigationPending message={messages.loading} />
           </Link>
           <Link className="subtle-link" href="/">{messages.backToPosts}</Link>
@@ -108,7 +108,7 @@ export default async function SlugPage({ params }: { params: Promise<{ slug: str
       </Card>
       <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 2.5, mt: 4 }}>
         <NavigationButton
-          href={`/post-${post.id}-comments`}
+          href={commentsHref(post.id)}
           label={messages.viewComments}
           pendingMessage={messages.loadingComments}
         />

@@ -13,6 +13,7 @@ import { NavigationPending } from '@/components/navigation-pending';
 import { POSTS_PAGE_SIZE } from '@/lib/constants';
 import { getPosts, type Post } from '@/lib/jsonplaceholder';
 import { getMessages, type Locale } from '@/lib/i18n';
+import { postHref } from '@/lib/routes';
 
 const EXCERPT_LENGTH = 120;
 
@@ -84,7 +85,7 @@ export function PostList({ initialPosts, locale }: { initialPosts: Post[]; local
                   # {String(post.id).padStart(2, '0')}
                 </Typography>
                 <Typography component="h2" variant="h2" sx={{ fontSize: { xs: '1.4rem', sm: '1.5rem' }, mb: 1.5, overflowWrap: 'anywhere' }}>
-                  <Link className="post-link" href={`/post-${post.id}`} prefetch={false}>
+                  <Link className="post-link" href={postHref(post.id)} prefetch={false}>
                     {post.title}
                     <NavigationPending message={messages.loading} />
                   </Link>
