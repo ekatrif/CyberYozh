@@ -144,16 +144,15 @@ export function CommentForm({
             fullWidth
             disabled={isSubmitting}
           />
-          <Box>
-            <Button
-              type="submit"
-              variant="contained"
-              disabled={isSubmitting}
-              startIcon={isSubmitting ? <CircularProgress size={18} color="inherit" aria-hidden="true" /> : undefined}
-            >
-              {isSubmitting ? messages.submitting : messages.submitComment}
-            </Button>
-          </Box>
+          <Button
+            type="submit"
+            variant="contained"
+            disabled={isSubmitting}
+            startIcon={isSubmitting ? <CircularProgress size={18} color="inherit" aria-hidden="true" /> : undefined}
+            sx={{ justifySelf: 'start' }}
+          >
+            {isSubmitting ? messages.submitting : messages.submitComment}
+          </Button>
           <Box component="span" role="status" aria-live="polite" className="visually-hidden">
             {isSubmitting ? messages.commentSubmitting : ''}
           </Box>
