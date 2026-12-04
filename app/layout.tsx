@@ -4,6 +4,7 @@ import CssBaseline from '@mui/material/CssBaseline';
 import InitColorSchemeScript from '@mui/material/InitColorSchemeScript';
 import { Manrope } from 'next/font/google';
 import { AppThemeProvider } from '@/components/theme-provider';
+import { LocaleProvider } from '@/components/locale-provider';
 import { SiteHeader } from '@/components/site-header';
 import { getLocale } from '@/lib/get-locale';
 import { getMessages } from '@/lib/i18n';
@@ -25,7 +26,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
           <AppThemeProvider>
             <CssBaseline />
             <SiteHeader locale={locale} />
-            {children}
+            <LocaleProvider locale={locale}>{children}</LocaleProvider>
           </AppThemeProvider>
         </AppRouterCacheProvider>
       </body>

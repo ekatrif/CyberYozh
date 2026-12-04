@@ -81,6 +81,9 @@ const ru = {
   notFoundEyebrow: 'Ошибка 404',
   notFoundTitle: 'Страница не найдена',
   notFoundDescription: 'Проверьте адрес публикации и попробуйте ещё раз.',
+  unexpectedErrorEyebrow: 'Ошибка',
+  unexpectedErrorTitle: 'Что-то пошло не так',
+  unexpectedErrorDescription: 'Не удалось открыть страницу. Попробуйте ещё раз.',
 };
 
 const en: Record<keyof typeof ru, string> = {
@@ -135,6 +138,9 @@ const en: Record<keyof typeof ru, string> = {
   notFoundEyebrow: 'Error 404',
   notFoundTitle: 'Page not found',
   notFoundDescription: 'Check the post address and try again.',
+  unexpectedErrorEyebrow: 'Error',
+  unexpectedErrorTitle: 'Something went wrong',
+  unexpectedErrorDescription: 'The page could not be opened. Please try again.',
 };
 
 export function getMessages(locale: Locale): typeof en {
