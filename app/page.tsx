@@ -6,7 +6,7 @@ import { PageHeading } from '@/components/page-heading';
 import { PostList } from '@/components/post-list';
 import { ApiError, getPosts, type Post } from '@/lib/jsonplaceholder';
 import { getLocale } from '@/lib/get-locale';
-import { getMessages, type Locale } from '@/lib/i18n';
+import { formatApiErrorMessage, getMessages, type Locale } from '@/lib/i18n';
 
 async function PostsContent({ locale }: { locale: Locale }) {
   const messages = getMessages(locale);
@@ -19,7 +19,7 @@ async function PostsContent({ locale }: { locale: Locale }) {
       throw error;
     }
 
-    return <LoadError message={messages.postsError} retryHref="/" locale={locale} />;
+    return <LoadError message={formatApiErrorMessage(messages.postsError, error.code, locale)} retryHref="/" locale={locale} />;
   }
 
   return <PostList initialPosts={posts} locale={locale} />;

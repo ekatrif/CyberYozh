@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseLocale, parsePreferredLocale } from '../../lib/i18n';
+import { formatApiErrorMessage, parseLocale, parsePreferredLocale } from '../../lib/i18n';
 
 describe('locale selection', () => {
   it('accepts only supported explicit locale values', () => {
@@ -22,5 +22,17 @@ describe('locale selection', () => {
     expect(parsePreferredLocale('en;q=invalid,ru;q=0.5')).toBe('ru');
     expect(parsePreferredLocale('de-DE,fr-FR')).toBeNull();
     expect(parsePreferredLocale(null)).toBeNull();
+  });
+});
+
+describe('API error messages', () => {
+  it.each([
+    ['network', 'Проверьте подключение к сети', 'Check your connection'],
+    ['http', 'Сервис вернул ошибку', 'The service returned an error'],
+    ['invalid-response', 'Сервис вернул некорректные данные', 'The service returned invalid data'],
+    ['timeout', 'Время ожидания истекло', 'The request timed out'],
+  ] as const)('uses the selected language for %s', (code, ruReason, enReason) => {
+    expect(formatApiErrorMessage('Не удалось загрузить публикацию.', code, 'ru')).toContain(ruReason);
+    expect(formatApiErrorMessage('Could not load the post.', code, 'en')).toContain(enReason);
   });
 });

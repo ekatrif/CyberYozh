@@ -11,8 +11,8 @@ import Typography from '@mui/material/Typography';
 import Link from 'next/link';
 import { NavigationPending } from '@/components/navigation-pending';
 import { POSTS_PAGE_SIZE } from '@/lib/constants';
-import { getPosts, type Post } from '@/lib/jsonplaceholder';
-import { getMessages, type Locale } from '@/lib/i18n';
+import { ApiError, getPosts, type ApiErrorCode, type Post } from '@/lib/jsonplaceholder';
+import { formatApiErrorMessage, getMessages, type Locale } from '@/lib/i18n';
 import { postHref } from '@/lib/routes';
 
 const EXCERPT_LENGTH = 120;
@@ -30,7 +30,7 @@ export function PostList({ initialPosts, locale }: { initialPosts: Post[]; local
   const [offset, setOffset] = useState(initialPosts.length);
   const [hasMore, setHasMore] = useState(initialPosts.length === POSTS_PAGE_SIZE);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(false);
+  const [error, setError] = useState<ApiErrorCode | 'unexpected' | null>(null);
   const busy = useRef(false);
   const requestController = useRef<AbortController | null>(null);
 
@@ -45,7 +45,7 @@ export function PostList({ initialPosts, locale }: { initialPosts: Post[]; local
     const controller = new AbortController();
     requestController.current = controller;
     setLoading(true);
-    setError(false);
+    setError(null);
 
     try {
       const newPosts = (await getPosts(offset, POSTS_PAGE_SIZE, controller.signal)).slice(0, POSTS_PAGE_SIZE);
@@ -67,9 +67,9 @@ export function PostList({ initialPosts, locale }: { initialPosts: Post[]; local
       });
       setOffset(offset + newPosts.length);
       setHasMore(newPosts.length === POSTS_PAGE_SIZE);
-    } catch {
+    } catch (caught) {
       if (!controller.signal.aborted) {
-        setError(true);
+        setError(caught instanceof ApiError ? caught.code : 'unexpected');
       }
     } finally {
       busy.current = false;
@@ -114,7 +114,7 @@ export function PostList({ initialPosts, locale }: { initialPosts: Post[]; local
       </Box>
       {error && (
         <Alert severity="error" sx={{ mt: 3 }}>
-          {messages.morePostsError}
+          {error === 'unexpected' ? messages.morePostsError : formatApiErrorMessage(messages.morePostsError, error, locale)}
         </Alert>
       )}
       {hasMore ? (

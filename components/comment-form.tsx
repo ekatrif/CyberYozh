@@ -9,8 +9,8 @@ import CardContent from '@mui/material/CardContent';
 import CircularProgress from '@mui/material/CircularProgress';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
-import { submitComment, type Comment } from '@/lib/jsonplaceholder';
-import { getMessages, type Locale } from '@/lib/i18n';
+import { ApiError, submitComment, type Comment } from '@/lib/jsonplaceholder';
+import { formatApiErrorMessage, getMessages, type Locale } from '@/lib/i18n';
 
 type FormMessage = { severity: 'error' | 'success'; text: string };
 type FieldName = 'name' | 'email' | 'body';
@@ -84,9 +84,14 @@ export function CommentForm({
         severity: 'success',
         text: messages.commentSuccess,
       });
-    } catch {
+    } catch (error) {
       if (!controller.signal.aborted) {
-        setMessage({ severity: 'error', text: messages.commentSubmitError });
+        setMessage({
+          severity: 'error',
+          text: error instanceof ApiError
+            ? formatApiErrorMessage(messages.commentSubmitError, error.code, locale)
+            : messages.commentSubmitError,
+        });
       }
     } finally {
       busy.current = false;

@@ -1,6 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
-  ApiError,
   getComments,
   getPost,
   getPosts,
@@ -43,16 +42,16 @@ describe('getPosts', () => {
 
   it('rejects malformed lists and invalid JSON', async () => {
     mockFetch(Response.json([{ ...post, id: '1' }]));
-    await expect(getPosts()).rejects.toBeInstanceOf(ApiError);
+    await expect(getPosts()).rejects.toMatchObject({ code: 'invalid-response' });
     mockFetch(new Response('broken', { status: 200 }));
-    await expect(getPosts()).rejects.toThrow('некорректный JSON');
+    await expect(getPosts()).rejects.toMatchObject({ code: 'invalid-response' });
   });
 
   it('normalizes network and HTTP errors', async () => {
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('offline')));
-    await expect(getPosts()).rejects.toThrow('Не удалось связаться');
+    await expect(getPosts()).rejects.toMatchObject({ code: 'network' });
     mockFetch(new Response('unavailable', { status: 503 }));
-    await expect(getPosts()).rejects.toMatchObject({ status: 503 });
+    await expect(getPosts()).rejects.toMatchObject({ code: 'http', status: 503 });
   });
 
   it('times out a request that never receives a response', async () => {
@@ -63,7 +62,7 @@ describe('getPosts', () => {
 
     const result = expect(getPosts()).rejects.toMatchObject({
       name: 'ApiError',
-      message: 'Превышено время ожидания ответа сервиса.',
+      code: 'timeout',
     });
     await vi.advanceTimersByTimeAsync(10_000);
     await result;
@@ -79,7 +78,7 @@ describe('getPosts', () => {
       }),
     })));
 
-    const result = expect(getPosts()).rejects.toMatchObject({ name: 'ApiError' });
+    const result = expect(getPosts()).rejects.toMatchObject({ code: 'timeout' });
     await vi.advanceTimersByTimeAsync(10_000);
     await result;
   });
@@ -101,14 +100,14 @@ describe('getPost and getComments', () => {
     mockFetch(new Response('', { status: 404 }));
     expect(await getPost(1)).toBeNull();
     mockFetch(new Response('', { status: 503 }));
-    await expect(getPost(1)).rejects.toMatchObject({ status: 503 });
+    await expect(getPost(1)).rejects.toMatchObject({ code: 'http', status: 503 });
   });
 
   it('rejects the wrong post and comments from another post', async () => {
     mockFetch(Response.json({ ...post, id: 2 }));
-    await expect(getPost(1)).rejects.toThrow('некорректную публикацию');
+    await expect(getPost(1)).rejects.toMatchObject({ code: 'invalid-response' });
     mockFetch(Response.json([{ ...comment, postId: 2 }]));
-    await expect(getComments(1)).rejects.toThrow('другой публикации');
+    await expect(getComments(1)).rejects.toMatchObject({ code: 'invalid-response' });
   });
 
   it('rejects invalid IDs before the request', async () => {
@@ -141,7 +140,7 @@ describe('submitComment', () => {
     expect(fetchMock).not.toHaveBeenCalled();
     mockFetch(Response.json({ ...comment, postId: '2', id: 501 }));
     await expect(submitComment(1, { name: 'Name', email: 'name@example.com', body: 'Text' }))
-      .rejects.toThrow('некорректный комментарий');
+      .rejects.toMatchObject({ code: 'invalid-response' });
   });
 
   it('accepts a numeric postId in the POST response', async () => {
@@ -154,7 +153,7 @@ describe('submitComment', () => {
     'rejects a noncanonical POST postId: $returnedId', async ({ returnedId }) => {
       mockFetch(Response.json({ ...comment, postId: returnedId, id: 501 }));
       await expect(submitComment(1, { name: 'Name', email: 'name@example.com', body: 'Text' }))
-        .rejects.toThrow('некорректный комментарий');
+        .rejects.toMatchObject({ code: 'invalid-response' });
     },
   );
 });

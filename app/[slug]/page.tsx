@@ -14,7 +14,7 @@ import { NavigationPending } from '@/components/navigation-pending';
 import { PageHeading } from '@/components/page-heading';
 import { ApiError, getComments, getPost, type Comment, type Post } from '@/lib/jsonplaceholder';
 import { getLocale } from '@/lib/get-locale';
-import { formatMessage, getMessages, type Locale } from '@/lib/i18n';
+import { formatApiErrorMessage, formatMessage, getMessages, type Locale } from '@/lib/i18n';
 import { commentsHref, parsePostSlug, postHref } from '@/lib/routes';
 
 async function CommentsContent({ postId, locale }: { postId: number; locale: Locale }) {
@@ -29,7 +29,7 @@ async function CommentsContent({ postId, locale }: { postId: number; locale: Loc
 
     return (
       <LoadError
-        message={messages.commentsError}
+        message={formatApiErrorMessage(messages.commentsError, error.code, locale)}
         retryHref={commentsHref(postId)}
         locale={locale}
       />
@@ -64,7 +64,7 @@ export default async function SlugPage({ params }: { params: Promise<{ slug: str
           title={commentsPage ? messages.comments : formatMessage(messages.postFallbackTitle, route.id)}
         />
         <LoadError
-          message={messages.postError}
+          message={formatApiErrorMessage(messages.postError, error.code, locale)}
           retryHref={commentsPage ? commentsHref(route.id) : postHref(route.id)}
           locale={locale}
         />

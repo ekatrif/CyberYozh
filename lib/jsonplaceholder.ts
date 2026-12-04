@@ -19,9 +19,11 @@ export type Comment = {
 
 export type NewComment = Pick<Comment, 'name' | 'email' | 'body'>;
 
+export type ApiErrorCode = 'network' | 'http' | 'invalid-response' | 'timeout';
+
 export class ApiError extends Error {
-  constructor(message: string, public readonly status?: number) {
-    super(message);
+  constructor(public readonly code: ApiErrorCode, public readonly status?: number) {
+    super(code);
     this.name = 'ApiError';
   }
 }
@@ -36,7 +38,7 @@ function isPositiveId(value: unknown): value is number {
 
 function assertPositiveId(value: number): void {
   if (!isPositiveId(value)) {
-    throw new RangeError('ID должен быть положительным целым числом.');
+    throw new RangeError('ID must be a positive safe integer.');
   }
 }
 
@@ -64,10 +66,9 @@ function isComment(value: unknown): value is Comment {
 function expectList<T>(
   value: unknown,
   isItem: (item: unknown) => item is T,
-  resource: string,
 ): T[] {
   if (!Array.isArray(value) || !value.every(isItem)) {
-    throw new ApiError(`Сервис вернул некорректный список ${resource}.`);
+    throw new ApiError('invalid-response');
   }
   return value;
 }
@@ -101,7 +102,7 @@ async function requestJson(path: string, init: RequestInit = {}): Promise<unknow
       signal: controller.signal,
     });
     if (!response.ok) {
-      throw new ApiError(`Сервис вернул ошибку HTTP ${response.status}.`, response.status);
+      throw new ApiError('http', response.status);
     }
 
     try {
@@ -111,11 +112,11 @@ async function requestJson(path: string, init: RequestInit = {}): Promise<unknow
       if (controller.signal.aborted) {
         throw error;
       }
-      throw new ApiError('Сервис вернул некорректный JSON.');
+      throw new ApiError('invalid-response');
     }
   } catch (error) {
     if (abortReason === 'timeout') {
-      throw new ApiError('Превышено время ожидания ответа сервиса.');
+      throw new ApiError('timeout');
     }
     if (abortReason === 'caller') {
       throw error;
@@ -123,7 +124,7 @@ async function requestJson(path: string, init: RequestInit = {}): Promise<unknow
     if (error instanceof ApiError) {
       throw error;
     }
-    throw new ApiError('Не удалось связаться с сервисом данных.');
+    throw new ApiError('network');
   } finally {
     clearTimeout(timeout);
     init.signal?.removeEventListener('abort', abortFromCaller);
@@ -132,12 +133,12 @@ async function requestJson(path: string, init: RequestInit = {}): Promise<unknow
 
 export async function getPosts(offset = 0, limit = POSTS_PAGE_SIZE, signal?: AbortSignal): Promise<Post[]> {
   if (!Number.isSafeInteger(offset) || offset < 0 || !isPositiveId(limit)) {
-    throw new RangeError('Параметры страницы должны быть целыми положительными числами.');
+    throw new RangeError('Offset must be a non-negative safe integer and limit a positive safe integer.');
   }
 
   const query = new URLSearchParams({ _start: String(offset), _limit: String(limit) });
   const data = await requestJson(`/posts?${query}`, { signal });
-  return expectList(data, isPost, 'публикаций');
+  return expectList(data, isPost);
 }
 
 export async function getPost(id: number, signal?: AbortSignal): Promise<Post | null> {
@@ -146,11 +147,11 @@ export async function getPost(id: number, signal?: AbortSignal): Promise<Post | 
   try {
     const data = await requestJson(`/posts/${id}`, { signal });
     if (!isPost(data) || data.id !== id) {
-      throw new ApiError('Сервис вернул некорректную публикацию.');
+      throw new ApiError('invalid-response');
     }
     return data;
   } catch (error) {
-    if (error instanceof ApiError && error.status === 404) {
+    if (error instanceof ApiError && error.code === 'http' && error.status === 404) {
       return null;
     }
     throw error;
@@ -161,9 +162,9 @@ export async function getComments(postId: number, signal?: AbortSignal): Promise
   assertPositiveId(postId);
 
   const data = await requestJson(`/posts/${postId}/comments`, { signal });
-  const comments = expectList(data, isComment, 'комментариев');
+  const comments = expectList(data, isComment);
   if (comments.some((comment) => comment.postId !== postId)) {
-    throw new ApiError('Сервис вернул комментарии другой публикации.');
+    throw new ApiError('invalid-response');
   }
   return comments;
 }
@@ -179,7 +180,7 @@ export async function submitComment(
   const email = input.email.trim();
   const body = input.body.trim();
   if (!name || !email || !body) {
-    throw new RangeError('Заполните имя, электронную почту и текст комментария.');
+    throw new RangeError('Name, email, and comment are required.');
   }
 
   const data = await requestJson(`/posts/${postId}/comments`, {
@@ -197,7 +198,7 @@ export async function submitComment(
     data.email !== email ||
     data.body !== body
   ) {
-    throw new ApiError('Сервис вернул некорректный комментарий.');
+    throw new ApiError('invalid-response');
   }
 
   // JSONPlaceholder returns postId as a string on this nested POST route.

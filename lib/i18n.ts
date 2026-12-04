@@ -1,3 +1,5 @@
+import type { ApiErrorCode } from './jsonplaceholder';
+
 export type Locale = 'ru' | 'en';
 
 export function parseLocale(value: unknown): Locale | null {
@@ -45,7 +47,11 @@ const ru = {
   loadingPosts: 'Загрузка публикаций…',
   postsError: 'Не удалось загрузить публикации.',
   postsEmpty: 'Публикаций пока нет.',
-  morePostsError: 'Не удалось загрузить следующие публикации. Попробуйте ещё раз.',
+  morePostsError: 'Не удалось загрузить следующие публикации.',
+  apiNetworkReason: 'Проверьте подключение к сети и повторите попытку.',
+  apiHttpReason: 'Сервис вернул ошибку. Повторите попытку.',
+  apiInvalidResponseReason: 'Сервис вернул некорректные данные. Повторите попытку.',
+  apiTimeoutReason: 'Время ожидания истекло. Повторите попытку.',
   loading: 'Загрузка…',
   retry: 'Повторить',
   showMore: 'Показать ещё',
@@ -76,7 +82,7 @@ const ru = {
   emailInvalid: 'Введите корректный адрес электронной почты.',
   commentRequired: 'Напишите комментарий.',
   commentSuccess: 'Комментарий добавлен.',
-  commentSubmitError: 'Не удалось отправить комментарий. Попробуйте ещё раз.',
+  commentSubmitError: 'Не удалось отправить комментарий.',
   commentsEmpty: 'Пока нет комментариев.',
   notFoundEyebrow: 'Ошибка 404',
   notFoundTitle: 'Страница не найдена',
@@ -102,7 +108,11 @@ const en: Record<keyof typeof ru, string> = {
   loadingPosts: 'Loading posts…',
   postsError: 'Could not load posts.',
   postsEmpty: 'There are no posts yet.',
-  morePostsError: 'Could not load more posts. Please try again.',
+  morePostsError: 'Could not load more posts.',
+  apiNetworkReason: 'Check your connection and try again.',
+  apiHttpReason: 'The service returned an error. Please try again.',
+  apiInvalidResponseReason: 'The service returned invalid data. Please try again.',
+  apiTimeoutReason: 'The request timed out. Please try again.',
   loading: 'Loading…',
   retry: 'Retry',
   showMore: 'Show More',
@@ -133,7 +143,7 @@ const en: Record<keyof typeof ru, string> = {
   emailInvalid: 'Enter a valid email address.',
   commentRequired: 'Write a comment.',
   commentSuccess: 'Comment added.',
-  commentSubmitError: 'Could not send your comment. Please try again.',
+  commentSubmitError: 'Could not send your comment.',
   commentsEmpty: 'There are no comments yet.',
   notFoundEyebrow: 'Error 404',
   notFoundTitle: 'Page not found',
@@ -145,6 +155,17 @@ const en: Record<keyof typeof ru, string> = {
 
 export function getMessages(locale: Locale): typeof en {
   return locale === 'en' ? en : ru;
+}
+
+export function formatApiErrorMessage(base: string, code: ApiErrorCode, locale: Locale): string {
+  const messages = getMessages(locale);
+  const reason = {
+    network: messages.apiNetworkReason,
+    http: messages.apiHttpReason,
+    'invalid-response': messages.apiInvalidResponseReason,
+    timeout: messages.apiTimeoutReason,
+  }[code];
+  return `${base} ${reason}`;
 }
 
 export function formatMessage(template: string, id: number): string {

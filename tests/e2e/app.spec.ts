@@ -77,6 +77,7 @@ test('keeps loaded posts after a network failure and retries the next page', asy
   await request.post(`${mockUrl}/__control`, { data: { posts: 'drop-once' } });
   await page.getByRole('button', { name: 'Показать ещё' }).click();
   await expect(page.locator('main [role="alert"]')).toContainText('Не удалось загрузить следующие публикации');
+  await expect(page.locator('main [role="alert"]')).toContainText('Проверьте подключение к сети');
   await expect(items(page)).toHaveCount(12);
   await page.getByRole('button', { name: 'Повторить' }).click();
   await expect(items(page)).toHaveCount(24);
@@ -92,6 +93,7 @@ test('recovers from a stalled next page without losing loaded posts', async ({ p
     'Не удалось загрузить следующие публикации',
     { timeout: 12_000 },
   );
+  await expect(page.locator('main [role="alert"]')).toContainText('Время ожидания истекло');
   await expect(items(page)).toHaveCount(12);
   await page.getByRole('button', { name: 'Повторить' }).click();
   await expect(items(page)).toHaveCount(24);
@@ -112,6 +114,7 @@ test('recovers from a stalled comment submission with the fields intact', async 
     'Не удалось отправить комментарий',
     { timeout: 12_000 },
   );
+  await expect(page.locator('main [role="alert"]')).toContainText('Время ожидания истекло');
   await expect(name).toHaveValue('Автор после тайм-аута');
   await expect(email).toHaveValue('timeout@example.com');
   await expect(body).toHaveValue('Текст после тайм-аута');
@@ -156,6 +159,10 @@ test('handles empty and failed server responses with retry', async ({ page, requ
   await request.post(`${mockUrl}/__control`, { data: { posts: 'empty' } });
   await page.goto('/');
   await expect(page.getByText('Публикаций пока нет.')).toBeVisible();
+
+  await request.post(`${mockUrl}/__control`, { data: { posts: 'invalid' } });
+  await page.goto('/');
+  await expect(page.locator('main [role="alert"]')).toContainText('Сервис вернул некорректные данные');
 
   await request.post(`${mockUrl}/__control`, { data: { posts: 'error' } });
   await page.goto('/');

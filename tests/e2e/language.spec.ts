@@ -96,6 +96,7 @@ test('translates loading feedback, empty and error states, and POST result', asy
   await request.post(`${mockUrl}/__control`, { data: { posts: 'error' } });
   await page.goto('/');
   await expect(page.locator('main [role="alert"]')).toContainText('Could not load posts.');
+  await expect(page.locator('main [role="alert"]')).toContainText('The service returned an error.');
   await expect(page.getByRole('link', { name: 'Retry loading' })).toHaveAttribute('href', '/');
 
   await request.post(`${mockUrl}/__control`, { data: { reset: true } });

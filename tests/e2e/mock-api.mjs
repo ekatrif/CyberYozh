@@ -65,6 +65,7 @@ const server = http.createServer(async (request, response) => {
     }
     if (state.posts === 'error') return send(response, 503, { error: 'Posts unavailable' });
     if (state.posts === 'empty') return send(response, 200, []);
+    if (state.posts === 'invalid') return send(response, 200, [{ id: 'invalid' }]);
     const offset = Number(url.searchParams.get('_start') ?? 0);
     const limit = Number(url.searchParams.get('_limit') ?? 100);
     return send(response, 200, posts.slice(offset, offset + limit));
