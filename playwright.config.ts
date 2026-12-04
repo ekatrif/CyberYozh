@@ -1,13 +1,14 @@
 import { defineConfig } from '@playwright/test';
 
-const live = process.env.E2E_LIVE === '1';
+const captureScreenshots = process.env.CAPTURE_SCREENSHOTS === '1';
+const live = !captureScreenshots && process.env.E2E_LIVE === '1';
 const appUrl = 'http://127.0.0.1:4320';
 const mockUrl = 'http://127.0.0.1:4319';
 
 export default defineConfig({
   testDir: './tests/e2e',
-  testMatch: live ? '**/live-smoke.spec.ts' : '**/*.spec.ts',
-  testIgnore: live ? [] : ['**/live-smoke.spec.ts'],
+  testMatch: captureScreenshots ? '**/screenshots.capture.ts' : live ? '**/live-smoke.spec.ts' : '**/*.spec.ts',
+  testIgnore: captureScreenshots || live ? [] : ['**/live-smoke.spec.ts'],
   workers: 1,
   fullyParallel: false,
   timeout: 30_000,

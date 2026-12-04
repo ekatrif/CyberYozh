@@ -10,7 +10,8 @@
     "lint": "eslint .",
     "test:unit": "vitest run",
     "test:e2e": "playwright test",
-    "test:smoke": "E2E_LIVE=1 playwright test"
+    "test:smoke": "E2E_LIVE=1 playwright test",
+    "screenshots": "CAPTURE_SCREENSHOTS=1 playwright test"
   },
   "dependencies": {
     "@emotion/cache": "11.14.0",
