@@ -4,7 +4,8 @@ import Box from '@mui/material/Box';
 import FormControl from '@mui/material/FormControl';
 import MenuItem from '@mui/material/MenuItem';
 import Select from '@mui/material/Select';
-import { getMessages, LOCALE_COOKIE, type Locale } from '@/lib/i18n';
+import { LOCALE_COOKIE, LOCALE_COOKIE_MAX_AGE_SECONDS } from '@/lib/constants';
+import { getMessages, type Locale } from '@/lib/i18n';
 
 const languageOptions: { code: Locale; flag: string; name: string }[] = [
   { code: 'ru', flag: '🇷🇺', name: 'Русский' },
@@ -18,7 +19,7 @@ export function LanguageSwitch({ locale }: { locale: Locale }) {
   function changeLanguage(nextLocale: Locale) {
     if (nextLocale === locale) return;
     const secure = location.protocol === 'https:' ? '; Secure' : '';
-    document.cookie = `${LOCALE_COOKIE}=${nextLocale}; Path=/; Max-Age=31536000; SameSite=Lax${secure}`;
+    document.cookie = `${LOCALE_COOKIE}=${nextLocale}; Path=/; Max-Age=${LOCALE_COOKIE_MAX_AGE_SECONDS}; SameSite=Lax${secure}`;
     location.reload();
   }
 

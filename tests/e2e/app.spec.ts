@@ -112,6 +112,38 @@ test('handles empty and failed server responses with retry', async ({ page, requ
   await expect(items(page)).toHaveCount(2);
 });
 
+test('reports a post failure on the comments route and retries that route', async ({ page, request }) => {
+  await request.post(`${mockUrl}/__control`, { data: { post: 'error' } });
+  await page.goto('/post-1-comments');
+  await expect(page.locator('main [role="alert"]')).toContainText('Не удалось загрузить публикацию');
+  await expect(page.locator('main [role="alert"]')).not.toContainText('Не удалось загрузить комментарии');
+  await expect(page.getByRole('link', { name: 'Повторить загрузку' })).toHaveAttribute('href', '/post-1-comments');
+
+  await request.post(`${mockUrl}/__control`, { data: { reset: true } });
+  await page.getByRole('link', { name: 'Повторить загрузку' }).click();
+  await expect(page).toHaveURL(/\/post-1-comments$/);
+  await expect(items(page)).toHaveCount(2);
+});
+
+test('announces a slow post transition on both routes', async ({ page, request }) => {
+  await page.goto('/');
+  await request.post(`${mockUrl}/__control`, { data: { post: 'slow' } });
+
+  const postLink = page.locator('main .post-link').first();
+  const openPost = postLink.click();
+  await expect(postLink.getByRole('status')).toHaveText('Загрузка…');
+  await openPost;
+  await expect(page).toHaveURL(/\/post-1$/);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Тестовая публикация 1');
+
+  const commentsLink = page.locator('main a[href="/post-1-comments"]');
+  const openComments = commentsLink.click();
+  await expect(commentsLink.getByRole('status')).toHaveText('Загрузка комментариев…');
+  await openComments;
+  await expect(page).toHaveURL(/\/post-1-comments$/);
+  await expect(items(page)).toHaveCount(2);
+});
+
 test('returns 404 for invalid or missing IDs', async ({ page }) => {
   for (const route of ['/post-0', '/post-abc', '/post-999999', '/post-01-comments']) {
     const response = await page.goto(route);

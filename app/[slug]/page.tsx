@@ -1,6 +1,5 @@
 import { Suspense } from 'react';
 import Box from '@mui/material/Box';
-import Button from '@mui/material/Button';
 import Card from '@mui/material/Card';
 import CardContent from '@mui/material/CardContent';
 import Container from '@mui/material/Container';
@@ -10,6 +9,8 @@ import { notFound } from 'next/navigation';
 import { CommentList } from '@/components/comment-list';
 import { LoadError } from '@/components/load-error';
 import { LoadingState } from '@/components/loading-state';
+import { NavigationButton } from '@/components/navigation-button';
+import { NavigationPending } from '@/components/navigation-pending';
 import { PageHeading } from '@/components/page-heading';
 import { ApiError, getComments, getPost, type Comment, type Post } from '@/lib/jsonplaceholder';
 import { getLocale } from '@/lib/get-locale';
@@ -47,45 +48,6 @@ export default async function SlugPage({ params }: { params: Promise<{ slug: str
     notFound();
   }
 
-  if (route.kind === 'comments') {
-    let post: Post | null;
-
-    try {
-      post = await getPost(route.id);
-    } catch (error) {
-      if (!(error instanceof ApiError)) {
-        throw error;
-      }
-
-      return (
-        <Container component="main" maxWidth={false} className="page-shell">
-          <PageHeading eyebrow={formatMessage(messages.postNumber, route.id)} title={messages.comments} />
-          <LoadError message={messages.commentsError} retryHref={`/post-${route.id}-comments`} locale={locale} />
-          <Box sx={{ mt: 3 }}>
-            <Link className="subtle-link" href="/">{messages.backToPosts}</Link>
-          </Box>
-        </Container>
-      );
-    }
-
-    if (!post) {
-      notFound();
-    }
-
-    return (
-      <Container component="main" maxWidth={false} className="page-shell">
-        <PageHeading eyebrow={formatMessage(messages.postNumber, route.id)} title={messages.comments} description={post.title} />
-        <Suspense fallback={<LoadingState text={messages.loadingComments} />}>
-          <CommentsContent postId={route.id} locale={locale} />
-        </Suspense>
-        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 3, mt: 5 }}>
-          <Link className="subtle-link" href={`/post-${route.id}`}>{messages.backToPost}</Link>
-          <Link className="subtle-link" href="/">{messages.backToPosts}</Link>
-        </Box>
-      </Container>
-    );
-  }
-
   let post: Post | null;
   try {
     post = await getPost(route.id);
@@ -94,10 +56,18 @@ export default async function SlugPage({ params }: { params: Promise<{ slug: str
       throw error;
     }
 
+    const commentsPage = route.kind === 'comments';
     return (
       <Container component="main" maxWidth={false} className="page-shell">
-        <PageHeading eyebrow={messages.post} title={formatMessage(messages.postFallbackTitle, route.id)} />
-        <LoadError message={messages.postError} retryHref={`/post-${route.id}`} locale={locale} />
+        <PageHeading
+          eyebrow={commentsPage ? formatMessage(messages.postNumber, route.id) : messages.post}
+          title={commentsPage ? messages.comments : formatMessage(messages.postFallbackTitle, route.id)}
+        />
+        <LoadError
+          message={messages.postError}
+          retryHref={`/post-${route.id}${commentsPage ? '-comments' : ''}`}
+          locale={locale}
+        />
         <Box sx={{ mt: 3 }}>
           <Link className="subtle-link" href="/">{messages.backToPosts}</Link>
         </Box>
@@ -107,6 +77,23 @@ export default async function SlugPage({ params }: { params: Promise<{ slug: str
 
   if (!post) {
     notFound();
+  }
+
+  if (route.kind === 'comments') {
+    return (
+      <Container component="main" maxWidth={false} className="page-shell">
+        <PageHeading eyebrow={formatMessage(messages.postNumber, route.id)} title={messages.comments} description={post.title} />
+        <Suspense fallback={<LoadingState text={messages.loadingComments} />}>
+          <CommentsContent postId={route.id} locale={locale} />
+        </Suspense>
+        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 3, mt: 5 }}>
+          <Link className="subtle-link" href={`/post-${route.id}`} prefetch={false}>
+            {messages.backToPost}<NavigationPending message={messages.loading} />
+          </Link>
+          <Link className="subtle-link" href="/">{messages.backToPosts}</Link>
+        </Box>
+      </Container>
+    );
   }
 
   return (
@@ -120,13 +107,11 @@ export default async function SlugPage({ params }: { params: Promise<{ slug: str
         </CardContent>
       </Card>
       <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 2.5, mt: 4 }}>
-        <Button
-          component="a"
+        <NavigationButton
           href={`/post-${post.id}-comments`}
-          variant="contained"
-        >
-          {messages.viewComments}
-        </Button>
+          label={messages.viewComments}
+          pendingMessage={messages.loadingComments}
+        />
         <Link className="subtle-link" href="/">{messages.backToPosts}</Link>
       </Box>
     </Container>

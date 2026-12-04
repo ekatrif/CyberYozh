@@ -9,6 +9,7 @@ import CardContent from '@mui/material/CardContent';
 import CircularProgress from '@mui/material/CircularProgress';
 import Typography from '@mui/material/Typography';
 import Link from 'next/link';
+import { NavigationPending } from '@/components/navigation-pending';
 import { POSTS_PAGE_SIZE } from '@/lib/constants';
 import { getPosts, type Post } from '@/lib/jsonplaceholder';
 import { getMessages, type Locale } from '@/lib/i18n';
@@ -83,8 +84,9 @@ export function PostList({ initialPosts, locale }: { initialPosts: Post[]; local
                   # {String(post.id).padStart(2, '0')}
                 </Typography>
                 <Typography component="h2" variant="h2" sx={{ fontSize: { xs: '1.4rem', sm: '1.5rem' }, mb: 1.5, overflowWrap: 'anywhere' }}>
-                  <Link className="post-link" href={`/post-${post.id}`}>
+                  <Link className="post-link" href={`/post-${post.id}`} prefetch={false}>
                     {post.title}
+                    <NavigationPending message={messages.loading} />
                   </Link>
                 </Typography>
                 <Typography component="p" color="text.secondary" sx={{ fontSize: '0.98rem', mt: 'auto' }}>

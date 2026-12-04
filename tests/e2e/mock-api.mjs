@@ -89,6 +89,7 @@ const server = http.createServer(async (request, response) => {
 
   const postMatch = /^\/posts\/(\d+)$/.exec(url.pathname);
   if (postMatch && request.method === 'GET') {
+    if (state.post === 'slow') await new Promise((resolve) => setTimeout(resolve, 1500));
     if (state.post === 'error') return send(response, 503, { error: 'Post unavailable' });
     const post = posts[Number(postMatch[1]) - 1];
     return post ? send(response, 200, post) : send(response, 404, {});

@@ -1,8 +1,4 @@
-export const LOCALE_COOKIE = 'ui-locale';
-
 export type Locale = 'ru' | 'en';
-
-export const DEFAULT_LOCALE: Locale = 'ru';
 
 export function parseLocale(value: string | undefined): Locale | null {
   return value === 'ru' || value === 'en' ? value : null;
