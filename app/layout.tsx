@@ -1,7 +1,12 @@
 import type { Metadata } from 'next';
 import { AppRouterCacheProvider } from '@mui/material-nextjs/v16-appRouter';
 import CssBaseline from '@mui/material/CssBaseline';
+import { Manrope } from 'next/font/google';
+import { AppThemeProvider } from '@/components/theme-provider';
+import { SiteHeader } from '@/components/site-header';
 import './globals.css';
+
+const manrope = Manrope({ subsets: ['latin', 'cyrillic'], display: 'swap', variable: '--font-manrope' });
 
 export const metadata: Metadata = {
   title: 'Публикации',
@@ -10,11 +15,14 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="ru">
+    <html lang="ru" className={manrope.variable}>
       <body>
         <AppRouterCacheProvider>
-          <CssBaseline />
-          {children}
+          <AppThemeProvider>
+            <CssBaseline />
+            <SiteHeader />
+            {children}
+          </AppThemeProvider>
         </AppRouterCacheProvider>
       </body>
     </html>

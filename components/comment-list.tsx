@@ -32,24 +32,24 @@ export function CommentList({
   return (
     <>
       <CommentForm postId={postId} onSubmitted={handleSubmitted} />
-      <Typography component="h2" variant="h5" gutterBottom>
-        Комментарии
+      <Typography component="h2" variant="h2" sx={{ fontSize: { xs: '1.8rem', sm: '2.2rem' }, mb: 3 }}>
+        Комментарии <Box component="span" sx={{ color: 'text.secondary', fontFamily: 'inherit', fontSize: '0.65em' }}>({comments.length})</Box>
       </Typography>
       {comments.length === 0 ? (
         <Alert severity="info">Пока нет комментариев.</Alert>
       ) : (
-        <Box component="ul" sx={{ listStyle: 'none', m: 0, p: 0, display: 'grid', gap: 2 }}>
+        <Box component="ul" sx={{ listStyle: 'none', m: 0, p: 0, display: 'grid', gap: 2.5 }}>
           {comments.map(({ key, data: comment }) => (
             <Box component="li" key={key}>
               <Card component="article" variant="outlined">
-                <CardContent>
-                  <Typography component="h3" variant="h6">
+                <CardContent sx={{ p: { xs: 2.5, sm: 3.5 }, '&:last-child': { pb: { xs: 2.5, sm: 3.5 } } }}>
+                  <Typography component="h3" variant="h3" sx={{ fontSize: { xs: '1.35rem', sm: '1.5rem' }, mb: 0.5 }}>
                     {comment.name}
                   </Typography>
-                  <MuiLink href={`mailto:${comment.email}`} sx={{ overflowWrap: 'anywhere' }}>
+                  <MuiLink href={`mailto:${comment.email}`} sx={{ overflowWrap: 'anywhere', fontSize: '0.9rem' }}>
                     {comment.email}
                   </MuiLink>
-                  <Typography component="p" sx={{ mt: 2, whiteSpace: 'pre-line' }}>
+                  <Typography component="p" sx={{ mt: 2.5, whiteSpace: 'pre-line' }}>
                     {comment.body}
                   </Typography>
                 </CardContent>

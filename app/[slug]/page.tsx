@@ -1,6 +1,8 @@
 import { Suspense } from 'react';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
+import Card from '@mui/material/Card';
+import CardContent from '@mui/material/CardContent';
 import Container from '@mui/material/Container';
 import Typography from '@mui/material/Typography';
 import Link from 'next/link';
@@ -8,6 +10,7 @@ import { notFound } from 'next/navigation';
 import { CommentList } from '@/components/comment-list';
 import { LoadError } from '@/components/load-error';
 import { LoadingState } from '@/components/loading-state';
+import { PageHeading } from '@/components/page-heading';
 import { ApiError, getComments, getPost, type Comment, type Post } from '@/lib/jsonplaceholder';
 import { parsePostSlug } from '@/lib/routes';
 
@@ -49,18 +52,11 @@ export default async function SlugPage({ params }: { params: Promise<{ slug: str
       }
 
       return (
-        <Container component="main" maxWidth="md" className="page-shell">
-          <Typography
-            component="h1"
-            variant="h3"
-            gutterBottom
-            sx={{ fontSize: { xs: '2rem', sm: '3rem' } }}
-          >
-            Комментарии к публикации {route.id}
-          </Typography>
+        <Container component="main" maxWidth={false} className="page-shell">
+          <PageHeading eyebrow={`Публикация № ${route.id}`} title="Комментарии" />
           <LoadError message="Не удалось загрузить комментарии." retryHref={`/post-${route.id}-comments`} />
           <Box sx={{ mt: 3 }}>
-            <Link href="/">К списку публикаций</Link>
+            <Link className="subtle-link" href="/">К списку публикаций</Link>
           </Box>
         </Container>
       );
@@ -71,24 +67,14 @@ export default async function SlugPage({ params }: { params: Promise<{ slug: str
     }
 
     return (
-      <Container component="main" maxWidth="md" className="page-shell">
-        <Typography
-          component="h1"
-          variant="h3"
-          gutterBottom
-          sx={{ fontSize: { xs: '2rem', sm: '3rem' } }}
-        >
-          Комментарии к публикации {route.id}
-        </Typography>
-        <Typography component="p" color="text.secondary" sx={{ mb: 3 }}>
-          {post.title}
-        </Typography>
+      <Container component="main" maxWidth={false} className="page-shell">
+        <PageHeading eyebrow={`Публикация № ${route.id}`} title="Комментарии" description={post.title} />
         <Suspense fallback={<LoadingState text="Загрузка комментариев…" />}>
           <CommentsContent postId={route.id} />
         </Suspense>
-        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2, mt: 4 }}>
-          <Link href={`/post-${route.id}`}>К публикации</Link>
-          <Link href="/">К списку публикаций</Link>
+        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 3, mt: 5 }}>
+          <Link className="subtle-link" href={`/post-${route.id}`}>К публикации</Link>
+          <Link className="subtle-link" href="/">К списку публикаций</Link>
         </Box>
       </Container>
     );
@@ -103,18 +89,11 @@ export default async function SlugPage({ params }: { params: Promise<{ slug: str
     }
 
     return (
-      <Container component="main" maxWidth="md" className="page-shell">
-        <Typography
-          component="h1"
-          variant="h3"
-          gutterBottom
-          sx={{ fontSize: { xs: '2rem', sm: '3rem' } }}
-        >
-          Публикация {route.id}
-        </Typography>
+      <Container component="main" maxWidth={false} className="page-shell">
+        <PageHeading eyebrow="Публикация" title={`Публикация ${route.id}`} />
         <LoadError message="Не удалось загрузить публикацию." retryHref={`/post-${route.id}`} />
         <Box sx={{ mt: 3 }}>
-          <Link href="/">К списку публикаций</Link>
+          <Link className="subtle-link" href="/">К списку публикаций</Link>
         </Box>
       </Container>
     );
@@ -125,19 +104,16 @@ export default async function SlugPage({ params }: { params: Promise<{ slug: str
   }
 
   return (
-    <Container component="main" maxWidth="md" className="page-shell">
-      <Typography
-        component="h1"
-        variant="h3"
-        gutterBottom
-        sx={{ fontSize: { xs: '2rem', sm: '3rem' } }}
-      >
-        {post.title}
-      </Typography>
-      <Typography component="p" sx={{ whiteSpace: 'pre-line' }}>
-        {post.body}
-      </Typography>
-      <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 2, mt: 4 }}>
+    <Container component="main" maxWidth={false} className="page-shell">
+      <PageHeading eyebrow={`Публикация № ${post.id}`} title={post.title} />
+      <Card component="article" variant="outlined">
+        <CardContent sx={{ p: { xs: 3, sm: 5 }, '&:last-child': { pb: { xs: 3, sm: 5 } } }}>
+          <Typography component="p" sx={{ whiteSpace: 'pre-line', fontSize: { xs: '1.08rem', sm: '1.18rem' }, maxWidth: '68ch' }}>
+            {post.body}
+          </Typography>
+        </CardContent>
+      </Card>
+      <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 2.5, mt: 4 }}>
         <Button
           component="a"
           href={`/post-${post.id}-comments`}
@@ -146,7 +122,7 @@ export default async function SlugPage({ params }: { params: Promise<{ slug: str
         >
           Смотреть комментарии
         </Button>
-        <Link href="/">К списку публикаций</Link>
+        <Link className="subtle-link" href="/">К списку публикаций</Link>
       </Box>
     </Container>
   );

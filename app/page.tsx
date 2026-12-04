@@ -1,8 +1,8 @@
 import { Suspense } from 'react';
 import Container from '@mui/material/Container';
-import Typography from '@mui/material/Typography';
 import { LoadError } from '@/components/load-error';
 import { LoadingState } from '@/components/loading-state';
+import { PageHeading } from '@/components/page-heading';
 import { PostList } from '@/components/post-list';
 import { ApiError, getPosts, type Post } from '@/lib/jsonplaceholder';
 
@@ -24,15 +24,12 @@ async function PostsContent() {
 
 export default function HomePage() {
   return (
-    <Container component="main" maxWidth="md" className="page-shell">
-      <Typography
-        component="h1"
-        variant="h3"
-        gutterBottom
-        sx={{ fontSize: { xs: '2rem', sm: '3rem' } }}
-      >
-        Публикации
-      </Typography>
+    <Container component="main" maxWidth={false} className="page-shell">
+      <PageHeading
+        eyebrow="Тестовое задание (Next.js)"
+        title="Лента публикаций"
+        description="Выберите запись, чтобы прочитать её целиком и присоединиться к обсуждению."
+      />
       <Suspense fallback={<LoadingState text="Загрузка публикаций…" />}>
         <PostsContent />
       </Suspense>

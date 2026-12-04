@@ -68,17 +68,44 @@ export function PostList({ initialPosts }: { initialPosts: Post[] }) {
 
   return (
     <>
-      <Box component="ul" aria-busy={loading} sx={{ listStyle: 'none', m: 0, p: 0, display: 'grid', gap: 2 }}>
+      <Box component="ul" aria-busy={loading} sx={{ listStyle: 'none', m: 0, p: 0, display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(2, minmax(0, 1fr))' }, gap: { xs: 2, sm: 2.5 } }}>
         {posts.map((post) => (
-          <Box component="li" key={post.id}>
-            <Card variant="outlined">
-              <CardContent>
-                <Typography component="h2" variant="h6" gutterBottom>
+          <Box component="li" key={post.id} sx={{ minWidth: 0 }}>
+            <Card
+              className="post-card"
+              variant="outlined"
+              sx={{
+                height: '100%',
+                transform: 'translateY(0)',
+                transition: 'transform 420ms ease-in-out, box-shadow 420ms ease-in-out, border-color 420ms ease-in-out',
+                '@media (hover: hover)': {
+                  '&:hover': {
+                    transform: 'translateY(-4px)',
+                    borderColor: 'primary.main',
+                    boxShadow: '0 12px 28px rgba(36, 42, 50, 0.09)',
+                  },
+                },
+                '&:focus-within': {
+                  transform: 'translateY(-4px)',
+                  borderColor: 'primary.main',
+                  boxShadow: '0 12px 28px rgba(36, 42, 50, 0.09)',
+                },
+                '@media (prefers-reduced-motion: reduce)': {
+                  transition: 'none',
+                  '&:hover, &:focus-within': { transform: 'none' },
+                },
+              }}
+            >
+              <CardContent sx={{ p: { xs: 2.5, sm: 3 }, '&:last-child': { pb: { xs: 2.5, sm: 3 } }, height: '100%', display: 'flex', flexDirection: 'column' }}>
+                <Typography component="p" sx={{ color: 'primary.main', fontSize: '0.75rem', fontWeight: 800, letterSpacing: '0.12em', mb: 1.5 }}>
+                  # {String(post.id).padStart(2, '0')}
+                </Typography>
+                <Typography component="h2" variant="h2" sx={{ fontSize: { xs: '1.4rem', sm: '1.5rem' }, mb: 1.5, overflowWrap: 'anywhere' }}>
                   <Link className="post-link" href={`/post-${post.id}`}>
                     {post.title}
                   </Link>
                 </Typography>
-                <Typography component="p" color="text.secondary">
+                <Typography component="p" color="text.secondary" sx={{ fontSize: '0.98rem', mt: 'auto' }}>
                   {excerpt(post.body)}
                 </Typography>
               </CardContent>
@@ -92,7 +119,7 @@ export function PostList({ initialPosts }: { initialPosts: Post[] }) {
         </Alert>
       )}
       {hasMore ? (
-        <Box sx={{ display: 'flex', justifyContent: 'center', mt: 3 }}>
+        <Box sx={{ display: 'flex', justifyContent: 'center', mt: 4 }}>
           <Button
             variant="contained"
             onClick={loadMore}

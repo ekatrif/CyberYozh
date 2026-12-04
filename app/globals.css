@@ -1,20 +1,120 @@
 body {
-  background: #f6f7fb;
+  background: #f7f4ee;
 }
 
 .page-shell {
-  padding-top: 48px;
-  padding-bottom: 64px;
+  max-width: 960px;
+  padding-top: 56px;
+  padding-bottom: 88px;
   overflow-wrap: anywhere;
 }
 
-.post-link {
-  color: inherit;
+.brand-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  color: #242a32;
   text-decoration: none;
 }
 
-.post-link:hover {
+.brand-mark {
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: #315bc5;
+  color: #fff;
+  font: 800 18px var(--font-manrope), Arial, sans-serif;
+}
+
+.post-link {
+  color: #242a32;
   text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 0.15em;
+  transition: color 420ms ease-in-out, text-decoration-color 420ms ease-in-out;
+}
+
+.brand-link:hover {
+  color: #2448a0;
+}
+
+.post-card:focus-within .post-link {
+  color: #2448a0;
+  text-decoration-color: #315bc5;
+}
+
+@media (hover: hover) {
+  .post-card:hover .post-link {
+    color: #2448a0;
+    text-decoration-color: #315bc5;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .post-link {
+    transition: none;
+  }
+}
+
+.subtle-link {
+  color: #315bc5;
+  font-weight: 700;
+  text-decoration-color: #a8b6df;
+  text-underline-offset: 0.22em;
+}
+
+.subtle-link:hover {
+  color: #2448a0;
+  text-decoration-color: currentColor;
+}
+
+.loading-emblem {
+  position: relative;
+  display: grid;
+  flex: 0 0 60px;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  border-radius: 18px;
+}
+
+.loading-emblem-ring {
+  position: absolute;
+  inset: 7px;
+  border: 3px solid;
+  border-radius: 50%;
+  animation: loading-spin 1s linear infinite;
+}
+
+.loading-emblem-letter {
+  position: relative;
+  font-size: 1.1rem;
+  font-weight: 800;
+}
+
+.loading-line {
+  height: 10px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #e9e7e1 25%, #f5f1e9 50%, #e9e7e1 75%);
+  background-size: 200% 100%;
+  animation: loading-shimmer 1.8s ease-in-out infinite;
+}
+
+@keyframes loading-spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes loading-shimmer {
+  to { background-position: -200% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loading-emblem-ring,
+  .loading-line {
+    animation: none;
+  }
 }
 
 :focus-visible {
@@ -41,7 +141,7 @@ body {
 
 @media (max-width: 600px) {
   .page-shell {
-    padding-top: 32px;
-    padding-bottom: 48px;
+    padding-top: 36px;
+    padding-bottom: 64px;
   }
 }

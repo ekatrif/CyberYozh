@@ -1,17 +1,12 @@
 import Container from '@mui/material/Container';
-import Typography from '@mui/material/Typography';
 import Link from 'next/link';
+import { PageHeading } from '@/components/page-heading';
 
 export default function NotFound() {
   return (
-    <Container component="main" maxWidth="md" className="page-shell">
-      <Typography component="h1" variant="h4" gutterBottom>
-        Страница не найдена
-      </Typography>
-      <Typography component="p" color="text.secondary" sx={{ mb: 3 }}>
-        Проверьте адрес публикации и попробуйте ещё раз.
-      </Typography>
-      <Link href="/">К списку публикаций</Link>
+    <Container component="main" maxWidth={false} className="page-shell">
+      <PageHeading eyebrow="Ошибка 404" title="Страница не найдена" description="Проверьте адрес публикации и попробуйте ещё раз." />
+      <Link className="subtle-link" href="/">К списку публикаций</Link>
     </Container>
   );
 }
