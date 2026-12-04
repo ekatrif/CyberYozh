@@ -3,12 +3,24 @@
 import { ThemeProvider, createTheme } from '@mui/material/styles';
 
 const theme = createTheme({
-  palette: {
-    mode: 'light',
-    primary: { main: '#315BC5', dark: '#2448A0', contrastText: '#FFFFFF' },
-    background: { default: '#F7F4EE', paper: '#FFFEFB' },
-    text: { primary: '#242A32', secondary: '#58636F' },
-    divider: '#E2DDD3',
+  cssVariables: { colorSchemeSelector: 'class' },
+  colorSchemes: {
+    light: {
+      palette: {
+        primary: { main: '#315BC5', dark: '#2448A0', light: '#88A3E7', contrastText: '#FFFFFF' },
+        background: { default: '#F7F4EE', paper: '#FFFEFB' },
+        text: { primary: '#242A32', secondary: '#58636F' },
+        divider: '#E2DDD3',
+      },
+    },
+    dark: {
+      palette: {
+        primary: { main: '#A8C4FF', dark: '#84A9F5', light: '#D3E3FF', contrastText: '#122033' },
+        background: { default: '#111923', paper: '#1B2634' },
+        text: { primary: '#F4F7FB', secondary: '#B7C3D2' },
+        divider: '#37465A',
+      },
+    },
   },
   shape: { borderRadius: 16 },
   typography: {
@@ -21,24 +33,26 @@ const theme = createTheme({
     button: { fontWeight: 700, textTransform: 'none', letterSpacing: 0 },
   },
   components: {
-    MuiCssBaseline: {
-      styleOverrides: {
-        body: { backgroundColor: '#F7F4EE' },
-      },
-    },
     MuiCard: {
       styleOverrides: {
-        root: {
-          border: '1px solid #E2DDD3',
+        root: ({ theme: currentTheme }) => ({
+          border: '1px solid var(--mui-palette-divider)',
           backgroundImage: 'none',
           boxShadow: '0 8px 26px rgba(36, 42, 50, 0.035)',
-        },
+          ...currentTheme.applyStyles('dark', { boxShadow: '0 8px 26px rgba(0, 0, 0, 0.18)' }),
+        }),
       },
     },
     MuiButton: {
       styleOverrides: {
         root: { minHeight: 44, borderRadius: 10, paddingInline: 20 },
-        contained: { boxShadow: 'none', '&:hover': { boxShadow: '0 6px 18px rgba(49, 91, 197, 0.2)' } },
+        contained: ({ theme: currentTheme }) => ({
+          boxShadow: 'none',
+          '&:hover': { boxShadow: '0 6px 18px rgba(49, 91, 197, 0.2)' },
+          ...currentTheme.applyStyles('dark', {
+            '&:hover': { boxShadow: '0 6px 18px rgba(0, 0, 0, 0.3)' },
+          }),
+        }),
       },
     },
     MuiTextField: {
@@ -46,7 +60,7 @@ const theme = createTheme({
     },
     MuiOutlinedInput: {
       styleOverrides: {
-        root: { borderRadius: 10, backgroundColor: '#FFFEFB' },
+        root: { borderRadius: 10, backgroundColor: 'var(--mui-palette-background-paper)' },
       },
     },
     MuiAlert: {
@@ -59,5 +73,5 @@ const theme = createTheme({
 });
 
 export function AppThemeProvider({ children }: { children: React.ReactNode }) {
-  return <ThemeProvider theme={theme}>{children}</ThemeProvider>;
+  return <ThemeProvider theme={theme} defaultMode="system" disableTransitionOnChange>{children}</ThemeProvider>;
 }

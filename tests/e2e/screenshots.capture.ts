@@ -20,6 +20,7 @@ test('capture the main pages with synthetic data', async ({ page, request }) => 
   const reset = await request.post(`${mockUrl}/__control`, { data: { reset: true } });
   expect(reset.ok()).toBeTruthy();
   await mkdir(outputDir, { recursive: true });
+  await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'reduce' });
 
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/');
@@ -38,4 +39,26 @@ test('capture the main pages with synthetic data', async ({ page, request }) => 
   await page.goto('/post-2-comments');
   await expect(page.locator('main li')).toHaveCount(2);
   await capture(page, 'comments-desktop.jpg');
+
+  await page.getByRole('combobox', { name: 'Тема' }).click();
+  await page.getByRole('option', { name: 'Тёмная' }).click();
+  await expect(page.locator('html')).toHaveClass(/dark/);
+  await page.evaluate(() => {
+    (document.activeElement as HTMLElement | null)?.blur();
+    window.scrollTo(0, 0);
+  });
+  await capture(page, 'comments-dark-desktop.jpg');
+
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/');
+  await expect(page.locator('main li')).toHaveCount(12);
+  await capture(page, 'home-dark-desktop.jpg');
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await capture(page, 'home-dark-mobile.jpg');
+
+  await page.setViewportSize({ width: 1440, height: 600 });
+  await page.goto('/post-2');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Тестовая публикация 2');
+  await capture(page, 'post-dark-desktop.jpg');
 });

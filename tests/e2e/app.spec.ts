@@ -128,6 +128,8 @@ test('supports mobile widths and keyboard navigation', async ({ page }) => {
   await page.keyboard.press('Tab');
   await expect(page.locator('header a')).toBeFocused();
   await page.keyboard.press('Tab');
+  await expect(page.getByRole('combobox', { name: 'Тема' })).toBeFocused();
+  await page.keyboard.press('Tab');
   await expect(page.locator('main li .post-link').first()).toBeFocused();
   await expect(items(page).first().locator('.post-card')).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 0, -4)');
   await page.setViewportSize({ width: 390, height: 844 });

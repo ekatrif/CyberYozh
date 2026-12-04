@@ -1,5 +1,5 @@
 body {
-  background: #f7f4ee;
+  background: var(--mui-palette-background-default);
 }
 
 .page-shell {
@@ -13,7 +13,7 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 12px;
-  color: #242a32;
+  color: var(--mui-palette-text-primary);
   text-decoration: none;
 }
 
@@ -23,13 +23,13 @@ body {
   width: 34px;
   height: 34px;
   border-radius: 10px;
-  background: #315bc5;
-  color: #fff;
+  background: var(--mui-palette-primary-main);
+  color: var(--mui-palette-primary-contrastText);
   font: 800 18px var(--font-manrope), Arial, sans-serif;
 }
 
 .post-link {
-  color: #242a32;
+  color: var(--mui-palette-text-primary);
   text-decoration: underline;
   text-decoration-color: transparent;
   text-underline-offset: 0.15em;
@@ -37,18 +37,18 @@ body {
 }
 
 .brand-link:hover {
-  color: #2448a0;
+  color: var(--mui-palette-primary-main);
 }
 
 .post-card:focus-within .post-link {
-  color: #2448a0;
-  text-decoration-color: #315bc5;
+  color: var(--mui-palette-primary-main);
+  text-decoration-color: var(--mui-palette-primary-main);
 }
 
 @media (hover: hover) {
   .post-card:hover .post-link {
-    color: #2448a0;
-    text-decoration-color: #315bc5;
+    color: var(--mui-palette-primary-main);
+    text-decoration-color: var(--mui-palette-primary-main);
   }
 }
 
@@ -59,14 +59,14 @@ body {
 }
 
 .subtle-link {
-  color: #315bc5;
+  color: var(--mui-palette-primary-main);
   font-weight: 700;
-  text-decoration-color: #a8b6df;
+  text-decoration-color: var(--mui-palette-primary-light);
   text-underline-offset: 0.22em;
 }
 
 .subtle-link:hover {
-  color: #2448a0;
+  color: var(--mui-palette-primary-main);
   text-decoration-color: currentColor;
 }
 
@@ -97,7 +97,7 @@ body {
 .loading-line {
   height: 10px;
   border-radius: 999px;
-  background: linear-gradient(90deg, #e9e7e1 25%, #f5f1e9 50%, #e9e7e1 75%);
+  background: linear-gradient(90deg, var(--mui-palette-divider) 25%, var(--mui-palette-background-paper) 50%, var(--mui-palette-divider) 75%);
   background-size: 200% 100%;
   animation: loading-shimmer 1.8s ease-in-out infinite;
 }
@@ -118,12 +118,12 @@ body {
 }
 
 :focus-visible {
-  outline: 3px solid #0b57d0;
+  outline: 3px solid var(--mui-palette-primary-main);
   outline-offset: 3px;
 }
 
 .page-shell button:focus-visible {
-  outline: 3px solid #0b57d0;
+  outline: 3px solid var(--mui-palette-primary-main);
   outline-offset: 3px;
 }
 

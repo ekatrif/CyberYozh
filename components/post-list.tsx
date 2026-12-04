@@ -90,6 +90,9 @@ export function PostList({ initialPosts }: { initialPosts: Post[] }) {
                   borderColor: 'primary.main',
                   boxShadow: '0 12px 28px rgba(36, 42, 50, 0.09)',
                 },
+                '.dark &:hover, .dark &:focus-within': {
+                  boxShadow: '0 12px 28px rgba(0, 0, 0, 0.3)',
+                },
                 '@media (prefers-reduced-motion: reduce)': {
                   transition: 'none',
                   '&:hover, &:focus-within': { transform: 'none' },
