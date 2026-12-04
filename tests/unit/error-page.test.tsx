@@ -10,7 +10,7 @@ describe('unexpected error page', () => {
   ] as const)('renders a localized fallback for %s', (locale, title, retryLabel) => {
     const html = renderToStaticMarkup(
       <LocaleProvider locale={locale}>
-        <ErrorPage retry={() => {}} />
+        <ErrorPage reset={() => {}} />
       </LocaleProvider>,
     );
 

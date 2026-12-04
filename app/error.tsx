@@ -6,7 +6,7 @@ import { PageHeading } from '../components/page-heading';
 import { useLocale } from '../components/locale-provider';
 import { getMessages } from '../lib/i18n';
 
-export default function ErrorPage({ retry }: { retry: () => void }) {
+export default function ErrorPage({ reset }: { reset: () => void }) {
   const messages = getMessages(useLocale());
 
   return (
@@ -16,7 +16,7 @@ export default function ErrorPage({ retry }: { retry: () => void }) {
         title={messages.unexpectedErrorTitle}
         description={messages.unexpectedErrorDescription}
       />
-      <Button variant="contained" onClick={retry}>{messages.retry}</Button>
+      <Button variant="contained" onClick={reset}>{messages.retry}</Button>
     </Container>
   );
 }
