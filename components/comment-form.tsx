@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
@@ -33,6 +33,9 @@ export function CommentForm({
   const [message, setMessage] = useState<FormMessage | null>(null);
   const [validationErrors, setValidationErrors] = useState<ValidationErrors>({});
   const busy = useRef(false);
+  const requestController = useRef<AbortController | null>(null);
+
+  useEffect(() => () => requestController.current?.abort(), []);
 
   function clearFieldError(field: FieldName) {
     setValidationErrors((current) => ({ ...current, [field]: undefined }));
@@ -61,11 +64,16 @@ export function CommentForm({
     }
 
     busy.current = true;
+    const controller = new AbortController();
+    requestController.current = controller;
     setSubmitting(true);
     setMessage(null);
 
     try {
-      const comment = await submitComment(postId, input);
+      const comment = await submitComment(postId, input, controller.signal);
+      if (controller.signal.aborted) {
+        return;
+      }
       onSubmitted(comment);
       setName('');
       setEmail('');
@@ -75,10 +83,15 @@ export function CommentForm({
         text: messages.commentSuccess,
       });
     } catch {
-      setMessage({ severity: 'error', text: messages.commentSubmitError });
+      if (!controller.signal.aborted) {
+        setMessage({ severity: 'error', text: messages.commentSubmitError });
+      }
     } finally {
       busy.current = false;
-      setSubmitting(false);
+      requestController.current = null;
+      if (!controller.signal.aborted) {
+        setSubmitting(false);
+      }
     }
   }
 

@@ -19,7 +19,10 @@ function mockFetch(response: Response | Promise<never>) {
   return fetchMock;
 }
 
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+});
 
 describe('getPosts', () => {
   it('requests the exact page and validates posts', async () => {
@@ -27,7 +30,7 @@ describe('getPosts', () => {
     expect(await getPosts(12, 12)).toEqual([post]);
     expect(fetchMock).toHaveBeenCalledWith(`${api}/posts?_start=12&_limit=12`, {
       cache: 'no-store',
-      signal: undefined,
+      signal: expect.any(AbortSignal),
     });
   });
 
@@ -50,6 +53,46 @@ describe('getPosts', () => {
     await expect(getPosts()).rejects.toThrow('Не удалось связаться');
     mockFetch(new Response('unavailable', { status: 503 }));
     await expect(getPosts()).rejects.toMatchObject({ status: 503 });
+  });
+
+  it('times out a request that never receives a response', async () => {
+    vi.useFakeTimers();
+    vi.stubGlobal('fetch', vi.fn((_url: string, init: RequestInit) => new Promise((_resolve, reject) => {
+      init.signal?.addEventListener('abort', () => reject(new DOMException('Aborted', 'AbortError')));
+    })));
+
+    const result = expect(getPosts()).rejects.toMatchObject({
+      name: 'ApiError',
+      message: 'Превышено время ожидания ответа сервиса.',
+    });
+    await vi.advanceTimersByTimeAsync(10_000);
+    await result;
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it('also times out while waiting for an incomplete response body', async () => {
+    vi.useFakeTimers();
+    vi.stubGlobal('fetch', vi.fn((_url: string, init: RequestInit) => Promise.resolve({
+      ok: true,
+      json: () => new Promise((_resolve, reject) => {
+        init.signal?.addEventListener('abort', () => reject(new DOMException('Aborted', 'AbortError')));
+      }),
+    })));
+
+    const result = expect(getPosts()).rejects.toMatchObject({ name: 'ApiError' });
+    await vi.advanceTimersByTimeAsync(10_000);
+    await result;
+  });
+
+  it('preserves caller cancellation without turning it into an API error', async () => {
+    const caller = new AbortController();
+    vi.stubGlobal('fetch', vi.fn((_url: string, init: RequestInit) => new Promise((_resolve, reject) => {
+      init.signal?.addEventListener('abort', () => reject(new DOMException('Aborted', 'AbortError')));
+    })));
+
+    const result = expect(getPosts(0, 12, caller.signal)).rejects.toMatchObject({ name: 'AbortError' });
+    caller.abort();
+    await result;
   });
 });
 

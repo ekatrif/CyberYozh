@@ -1,8 +1,14 @@
 import http from 'node:http';
 
 const port = Number(process.env.MOCK_API_PORT ?? 4319);
-const initialState = () => ({ posts: 'ok', post: 'ok', comments: 'ok', submit: 'ok' });
+const initialState = () => ({ posts: 'ok', post: 'ok', comments: 'ok', submit: 'ok', aborted: 0 });
 let state = initialState();
+
+function hang(response) {
+  response.once('close', () => {
+    if (!response.writableEnded) state.aborted += 1;
+  });
+}
 
 const posts = Array.from({ length: 100 }, (_, index) => {
   const id = index + 1;
@@ -47,6 +53,11 @@ const server = http.createServer(async (request, response) => {
   }
 
   if (url.pathname === '/posts' && request.method === 'GET') {
+    if (state.posts === 'hang-once') {
+      state.posts = 'ok';
+      hang(response);
+      return;
+    }
     if (state.posts === 'drop-once') {
       state.posts = 'ok';
       request.socket.destroy();
@@ -74,6 +85,11 @@ const server = http.createServer(async (request, response) => {
       })));
     }
     if (request.method === 'POST') {
+      if (state.submit === 'hang-once') {
+        state.submit = 'ok';
+        hang(response);
+        return;
+      }
       if (state.submit === 'error-once') {
         state.submit = 'ok';
         return send(response, 503, { error: 'Submit failed' });

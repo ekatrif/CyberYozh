@@ -82,6 +82,76 @@ test('keeps loaded posts after a network failure and retries the next page', asy
   await expect(items(page)).toHaveCount(24);
 });
 
+test('recovers from a stalled next page without losing loaded posts', async ({ page, request }) => {
+  await page.goto('/');
+  await expect(items(page)).toHaveCount(12);
+  await request.post(`${mockUrl}/__control`, { data: { posts: 'hang-once' } });
+  await page.getByRole('button', { name: 'Показать ещё' }).click();
+  await expect(page.getByRole('button', { name: 'Загрузка…' })).toBeDisabled();
+  await expect(page.locator('main [role="alert"]')).toContainText(
+    'Не удалось загрузить следующие публикации',
+    { timeout: 12_000 },
+  );
+  await expect(items(page)).toHaveCount(12);
+  await page.getByRole('button', { name: 'Повторить' }).click();
+  await expect(items(page)).toHaveCount(24);
+});
+
+test('recovers from a stalled comment submission with the fields intact', async ({ page, request }) => {
+  await page.goto('/post-1-comments');
+  const name = page.getByRole('textbox', { name: /Имя/ });
+  const email = page.getByRole('textbox', { name: /Электронная почта/ });
+  const body = page.getByRole('textbox', { name: /Комментарий/ });
+  await name.fill('Автор после тайм-аута');
+  await email.fill('timeout@example.com');
+  await body.fill('Текст после тайм-аута');
+  await request.post(`${mockUrl}/__control`, { data: { submit: 'hang-once' } });
+  await page.getByRole('button', { name: 'Отправить комментарий' }).click();
+  await expect(page.getByRole('button', { name: 'Отправка…' })).toBeDisabled();
+  await expect(page.locator('main [role="alert"]')).toContainText(
+    'Не удалось отправить комментарий',
+    { timeout: 12_000 },
+  );
+  await expect(name).toHaveValue('Автор после тайм-аута');
+  await expect(email).toHaveValue('timeout@example.com');
+  await expect(body).toHaveValue('Текст после тайм-аута');
+  await page.getByRole('button', { name: 'Отправить комментарий' }).click();
+  await expect(items(page)).toHaveCount(3);
+  await expect(items(page).first()).toContainText('Текст после тайм-аута');
+});
+
+test('cancels a pending submission when leaving the comments page', async ({ page, request }) => {
+  await page.goto('/post-1-comments');
+  await page.getByRole('textbox', { name: /Имя/ }).fill('Автор');
+  await page.getByRole('textbox', { name: /Электронная почта/ }).fill('author@example.com');
+  await page.getByRole('textbox', { name: /Комментарий/ }).fill('Незавершённый текст');
+  await request.post(`${mockUrl}/__control`, { data: { submit: 'hang-once' } });
+  await page.getByRole('button', { name: 'Отправить комментарий' }).click();
+  await expect(page.getByRole('button', { name: 'Отправка…' })).toBeDisabled();
+  await page.getByRole('link', { name: 'К публикации' }).click();
+  await expect(page).toHaveURL(/\/post-1$/);
+  await expect.poll(async () => {
+    const response = await request.post(`${mockUrl}/__control`, { data: {} });
+    return (await response.json()).aborted;
+  }).toBe(1);
+  await expect(page.locator('main [role="alert"]')).toHaveCount(0);
+});
+
+test('cancels a pending next page when opening a post', async ({ page, request }) => {
+  await page.goto('/');
+  await expect(items(page)).toHaveCount(12);
+  await request.post(`${mockUrl}/__control`, { data: { posts: 'hang-once' } });
+  await page.getByRole('button', { name: 'Показать ещё' }).click();
+  await expect(page.getByRole('button', { name: 'Загрузка…' })).toBeDisabled();
+  await page.locator('main .post-link').first().click();
+  await expect(page).toHaveURL(/\/post-1$/);
+  await expect.poll(async () => {
+    const response = await request.post(`${mockUrl}/__control`, { data: {} });
+    return (await response.json()).aborted;
+  }).toBe(1);
+  await expect(page.locator('main [role="alert"]')).toHaveCount(0);
+});
+
 test('handles empty and failed server responses with retry', async ({ page, request }) => {
   await request.post(`${mockUrl}/__control`, { data: { posts: 'empty' } });
   await page.goto('/');

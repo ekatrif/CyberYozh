@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
@@ -32,6 +32,9 @@ export function PostList({ initialPosts, locale }: { initialPosts: Post[]; local
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(false);
   const busy = useRef(false);
+  const requestController = useRef<AbortController | null>(null);
+
+  useEffect(() => () => requestController.current?.abort(), []);
 
   async function loadMore() {
     if (busy.current || !hasMore) {
@@ -39,11 +42,17 @@ export function PostList({ initialPosts, locale }: { initialPosts: Post[]; local
     }
 
     busy.current = true;
+    const controller = new AbortController();
+    requestController.current = controller;
     setLoading(true);
     setError(false);
 
     try {
-      const page = (await getPosts(offset, POSTS_PAGE_SIZE)).slice(0, POSTS_PAGE_SIZE);
+      const page = (await getPosts(offset, POSTS_PAGE_SIZE, controller.signal)).slice(0, POSTS_PAGE_SIZE);
+
+      if (controller.signal.aborted) {
+        return;
+      }
 
       setPosts((current) => {
         const seen = new Set(current.map((post) => post.id));
@@ -59,10 +68,15 @@ export function PostList({ initialPosts, locale }: { initialPosts: Post[]; local
       setOffset(offset + page.length);
       setHasMore(page.length === POSTS_PAGE_SIZE);
     } catch {
-      setError(true);
+      if (!controller.signal.aborted) {
+        setError(true);
+      }
     } finally {
       busy.current = false;
-      setLoading(false);
+      requestController.current = null;
+      if (!controller.signal.aborted) {
+        setLoading(false);
+      }
     }
   }
 

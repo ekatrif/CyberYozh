@@ -1,4 +1,4 @@
-import { POSTS_PAGE_SIZE } from './constants';
+import { API_REQUEST_TIMEOUT_MS, POSTS_PAGE_SIZE } from './constants';
 
 const API_BASE = process.env.NEXT_PUBLIC_JSONPLACEHOLDER_URL ?? 'https://jsonplaceholder.typicode.com';
 
@@ -73,25 +73,59 @@ function expectList<T>(
 }
 
 async function requestJson(path: string, init: RequestInit = {}): Promise<unknown> {
-  let response: Response;
+  const controller = new AbortController();
+  let abortReason: 'caller' | 'timeout' | null = null;
+  const abortFromCaller = () => {
+    if (!controller.signal.aborted) {
+      abortReason = 'caller';
+      controller.abort(init.signal?.reason);
+    }
+  };
+  const timeout = setTimeout(() => {
+    if (!controller.signal.aborted) {
+      abortReason = 'timeout';
+      controller.abort();
+    }
+  }, API_REQUEST_TIMEOUT_MS);
+
+  if (init.signal?.aborted) {
+    abortFromCaller();
+  } else {
+    init.signal?.addEventListener('abort', abortFromCaller, { once: true });
+  }
 
   try {
-    response = await fetch(`${API_BASE}${path}`, { cache: 'no-store', ...init });
+    const response = await fetch(`${API_BASE}${path}`, {
+      cache: 'no-store',
+      ...init,
+      signal: controller.signal,
+    });
+    if (!response.ok) {
+      throw new ApiError(`Сервис вернул ошибку HTTP ${response.status}.`, response.status);
+    }
+
+    try {
+      return (await response.json()) as unknown;
+    } catch (error) {
+      if (controller.signal.aborted) {
+        throw error;
+      }
+      throw new ApiError('Сервис вернул некорректный JSON.');
+    }
   } catch (error) {
-    if (init.signal?.aborted) {
+    if (abortReason === 'timeout') {
+      throw new ApiError('Превышено время ожидания ответа сервиса.');
+    }
+    if (abortReason === 'caller') {
+      throw error;
+    }
+    if (error instanceof ApiError) {
       throw error;
     }
     throw new ApiError('Не удалось связаться с сервисом данных.');
-  }
-
-  if (!response.ok) {
-    throw new ApiError(`Сервис вернул ошибку HTTP ${response.status}.`, response.status);
-  }
-
-  try {
-    return (await response.json()) as unknown;
-  } catch {
-    throw new ApiError('Сервис вернул некорректный JSON.');
+  } finally {
+    clearTimeout(timeout);
+    init.signal?.removeEventListener('abort', abortFromCaller);
   }
 }
 
