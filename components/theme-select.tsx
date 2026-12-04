@@ -9,6 +9,10 @@ import { getMessages, type Locale } from '@/lib/i18n';
 
 type ColorMode = 'system' | 'light' | 'dark';
 
+function isColorMode(value: unknown): value is ColorMode {
+  return value === 'system' || value === 'light' || value === 'dark';
+}
+
 export function ThemeSelect({ locale }: { locale: Locale }) {
   const { mode, setMode } = useColorScheme();
   const messages = getMessages(locale);
@@ -22,7 +26,9 @@ export function ThemeSelect({ locale }: { locale: Locale }) {
         label={messages.theme}
         value={mode ?? 'system'}
         disabled={mode === undefined}
-        onChange={(event) => setMode(event.target.value as ColorMode)}
+        onChange={(event) => {
+          if (isColorMode(event.target.value)) setMode(event.target.value);
+        }}
       >
         <MenuItem value="system">{messages.themeSystem}</MenuItem>
         <MenuItem value="light">{messages.themeLight}</MenuItem>

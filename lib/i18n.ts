@@ -1,6 +1,6 @@
 export type Locale = 'ru' | 'en';
 
-export function parseLocale(value: string | undefined): Locale | null {
+export function parseLocale(value: unknown): Locale | null {
   return value === 'ru' || value === 'en' ? value : null;
 }
 

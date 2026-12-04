@@ -5,7 +5,7 @@ import FormControl from '@mui/material/FormControl';
 import MenuItem from '@mui/material/MenuItem';
 import Select from '@mui/material/Select';
 import { LOCALE_COOKIE, LOCALE_COOKIE_MAX_AGE_SECONDS } from '@/lib/constants';
-import { getMessages, type Locale } from '@/lib/i18n';
+import { getMessages, parseLocale, type Locale } from '@/lib/i18n';
 
 const languageOptions: { code: Locale; flag: string; name: string }[] = [
   { code: 'ru', flag: '🇷🇺', name: 'Русский' },
@@ -14,7 +14,7 @@ const languageOptions: { code: Locale; flag: string; name: string }[] = [
 
 export function LanguageSwitch({ locale }: { locale: Locale }) {
   const messages = getMessages(locale);
-  const selected = languageOptions.find((option) => option.code === locale)!;
+  const selected = languageOptions.find((option) => option.code === locale) ?? languageOptions[0];
 
   function changeLanguage(nextLocale: Locale) {
     if (nextLocale === locale) return;
@@ -27,10 +27,13 @@ export function LanguageSwitch({ locale }: { locale: Locale }) {
     <FormControl size="small" sx={{ minWidth: 100 }}>
       <Select
         value={locale}
-        onChange={(event) => changeLanguage(event.target.value as Locale)}
+        onChange={(event) => {
+          const nextLocale = parseLocale(event.target.value);
+          if (nextLocale) changeLanguage(nextLocale);
+        }}
         aria-label={`${messages.language}: ${selected.name}`}
         renderValue={(value) => {
-          const option = languageOptions.find((item) => item.code === value)!;
+          const option = languageOptions.find((item) => item.code === value) ?? selected;
           return (
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
               <span aria-hidden="true">{option.flag}</span>

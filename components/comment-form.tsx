@@ -49,17 +49,19 @@ export function CommentForm({
     }
 
     const input = { name: name.trim(), email: email.trim(), body: body.trim() };
-    const emailField = event.currentTarget.elements.namedItem('email') as HTMLInputElement | null;
+    const emailField = event.currentTarget.elements.namedItem('email');
+    const emailTypeMismatch = emailField instanceof HTMLInputElement && emailField.validity.typeMismatch;
     const errors: ValidationErrors = {
       name: input.name ? undefined : messages.nameRequired,
-      email: !input.email ? messages.emailRequired : emailField?.validity.typeMismatch ? messages.emailInvalid : undefined,
+      email: !input.email ? messages.emailRequired : emailTypeMismatch ? messages.emailInvalid : undefined,
       body: input.body ? undefined : messages.commentRequired,
     };
     setValidationErrors(errors);
     const firstInvalid = (['name', 'email', 'body'] as const).find((field) => errors[field]);
     if (firstInvalid) {
       setMessage({ severity: 'error', text: messages.commentValidationError });
-      (event.currentTarget.elements.namedItem(firstInvalid) as HTMLElement | null)?.focus();
+      const field = event.currentTarget.elements.namedItem(firstInvalid);
+      if (field instanceof HTMLElement) field.focus();
       return;
     }
 

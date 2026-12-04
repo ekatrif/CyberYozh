@@ -48,7 +48,7 @@ export function PostList({ initialPosts, locale }: { initialPosts: Post[]; local
     setError(false);
 
     try {
-      const page = (await getPosts(offset, POSTS_PAGE_SIZE, controller.signal)).slice(0, POSTS_PAGE_SIZE);
+      const newPosts = (await getPosts(offset, POSTS_PAGE_SIZE, controller.signal)).slice(0, POSTS_PAGE_SIZE);
 
       if (controller.signal.aborted) {
         return;
@@ -56,7 +56,7 @@ export function PostList({ initialPosts, locale }: { initialPosts: Post[]; local
 
       setPosts((current) => {
         const seen = new Set(current.map((post) => post.id));
-        const unique = page.filter((post) => {
+        const unique = newPosts.filter((post) => {
           if (seen.has(post.id)) {
             return false;
           }
@@ -65,8 +65,8 @@ export function PostList({ initialPosts, locale }: { initialPosts: Post[]; local
         });
         return [...current, ...unique];
       });
-      setOffset(offset + page.length);
-      setHasMore(page.length === POSTS_PAGE_SIZE);
+      setOffset(offset + newPosts.length);
+      setHasMore(newPosts.length === POSTS_PAGE_SIZE);
     } catch {
       if (!controller.signal.aborted) {
         setError(true);

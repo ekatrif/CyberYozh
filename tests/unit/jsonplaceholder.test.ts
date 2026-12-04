@@ -143,4 +143,18 @@ describe('submitComment', () => {
     await expect(submitComment(1, { name: 'Name', email: 'name@example.com', body: 'Text' }))
       .rejects.toThrow('некорректный комментарий');
   });
+
+  it('accepts a numeric postId in the POST response', async () => {
+    mockFetch(Response.json({ ...comment, id: 501 }));
+    await expect(submitComment(1, { name: 'Name', email: 'name@example.com', body: 'Text' }))
+      .resolves.toEqual({ ...comment, id: 501 });
+  });
+
+  it.each([{ returnedId: [1] }, { returnedId: ['1'] }, { returnedId: '01' }])(
+    'rejects a noncanonical POST postId: $returnedId', async ({ returnedId }) => {
+      mockFetch(Response.json({ ...comment, postId: returnedId, id: 501 }));
+      await expect(submitComment(1, { name: 'Name', email: 'name@example.com', body: 'Text' }))
+        .rejects.toThrow('некорректный комментарий');
+    },
+  );
 });

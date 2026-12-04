@@ -105,7 +105,8 @@ async function requestJson(path: string, init: RequestInit = {}): Promise<unknow
     }
 
     try {
-      return (await response.json()) as unknown;
+      const data: unknown = await response.json();
+      return data;
     } catch (error) {
       if (controller.signal.aborted) {
         throw error;
@@ -191,7 +192,7 @@ export async function submitComment(
   if (
     !isRecord(data) ||
     !isPositiveId(data.id) ||
-    String(data.postId) !== String(postId) ||
+    (data.postId !== postId && data.postId !== String(postId)) ||
     data.name !== name ||
     data.email !== email ||
     data.body !== body

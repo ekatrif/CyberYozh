@@ -7,6 +7,7 @@ describe('locale selection', () => {
     expect(parseLocale('en')).toBe('en');
     expect(parseLocale('de')).toBeNull();
     expect(parseLocale(undefined)).toBeNull();
+    expect(parseLocale(1)).toBeNull();
   });
 
   it('uses the highest supported browser preference and language variants', () => {
