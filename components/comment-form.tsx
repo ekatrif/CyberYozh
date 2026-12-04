@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useForm } from 'react-hook-form';
 import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
@@ -13,8 +14,7 @@ import { ApiError, submitComment, type Comment } from '@/lib/jsonplaceholder';
 import { formatApiErrorMessage, getMessages, type Locale } from '@/lib/i18n';
 
 type FormMessage = { severity: 'error' | 'success'; text: string };
-type FieldName = 'name' | 'email' | 'body';
-type ValidationErrors = Partial<Record<FieldName, string>>;
+type FormValues = { name: string; email: string; body: string };
 
 export function CommentForm({
   postId,
@@ -26,60 +26,51 @@ export function CommentForm({
   locale: Locale;
 }) {
   const messages = getMessages(locale);
-  const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
-  const [body, setBody] = useState('');
-  const [submitting, setSubmitting] = useState(false);
   const [message, setMessage] = useState<FormMessage | null>(null);
-  const [validationErrors, setValidationErrors] = useState<ValidationErrors>({});
-  const busy = useRef(false);
   const requestController = useRef<AbortController | null>(null);
+  const {
+    register,
+    handleSubmit,
+    reset,
+    formState: { errors, isSubmitting },
+  } = useForm<FormValues>({
+    defaultValues: { name: '', email: '', body: '' },
+  });
+  const { ref: nameRef, ...nameField } = register('name', {
+    required: messages.nameRequired,
+    setValueAs: (value: string) => value.trim(),
+    onChange: () => setMessage(null),
+  });
+  const { ref: emailRef, ...emailField } = register('email', {
+    required: messages.emailRequired,
+    pattern: { value: /^[^\s@]+@[^\s@]+$/, message: messages.emailInvalid },
+    setValueAs: (value: string) => value.trim(),
+    onChange: () => setMessage(null),
+  });
+  const { ref: bodyRef, ...bodyField } = register('body', {
+    required: messages.commentRequired,
+    setValueAs: (value: string) => value.trim(),
+    onChange: () => setMessage(null),
+  });
 
   useEffect(() => () => requestController.current?.abort(), []);
 
-  function clearFieldError(field: FieldName) {
-    setValidationErrors((current) => ({ ...current, [field]: undefined }));
-    setMessage(null);
-  }
-
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (busy.current) {
+  async function submit(values: FormValues) {
+    if (requestController.current) {
       return;
     }
 
-    const input = { name: name.trim(), email: email.trim(), body: body.trim() };
-    const emailField = event.currentTarget.elements.namedItem('email');
-    const emailTypeMismatch = emailField instanceof HTMLInputElement && emailField.validity.typeMismatch;
-    const errors: ValidationErrors = {
-      name: input.name ? undefined : messages.nameRequired,
-      email: !input.email ? messages.emailRequired : emailTypeMismatch ? messages.emailInvalid : undefined,
-      body: input.body ? undefined : messages.commentRequired,
-    };
-    setValidationErrors(errors);
-    const firstInvalid = (['name', 'email', 'body'] as const).find((field) => errors[field]);
-    if (firstInvalid) {
-      setMessage({ severity: 'error', text: messages.commentValidationError });
-      const field = event.currentTarget.elements.namedItem(firstInvalid);
-      if (field instanceof HTMLElement) field.focus();
-      return;
-    }
-
-    busy.current = true;
     const controller = new AbortController();
     requestController.current = controller;
-    setSubmitting(true);
     setMessage(null);
 
     try {
-      const comment = await submitComment(postId, input, controller.signal);
+      const comment = await submitComment(postId, values, controller.signal);
       if (controller.signal.aborted) {
         return;
       }
       onSubmitted(comment);
-      setName('');
-      setEmail('');
-      setBody('');
+      reset();
       setMessage({
         severity: 'success',
         text: messages.commentSuccess,
@@ -94,12 +85,12 @@ export function CommentForm({
         });
       }
     } finally {
-      busy.current = false;
       requestController.current = null;
-      if (!controller.signal.aborted) {
-        setSubmitting(false);
-      }
     }
+  }
+
+  function onSubmit(event: FormEvent<HTMLFormElement>) {
+    void handleSubmit(submit, () => setMessage({ severity: 'error', text: messages.commentValidationError }))(event);
   }
 
   return (
@@ -111,57 +102,60 @@ export function CommentForm({
         <Typography component="p" color="text.secondary" sx={{ mb: 3 }}>
           {messages.commentFormDescription}
         </Typography>
-        <Box component="form" onSubmit={handleSubmit} noValidate aria-busy={submitting} sx={{ display: 'grid', gap: 2.5 }}>
+        <Box
+          component="form"
+          onSubmit={onSubmit}
+          noValidate
+          aria-busy={isSubmitting}
+          sx={{ display: 'grid', gap: 2.5 }}
+        >
           <TextField
             label={messages.name}
-            name="name"
-            value={name}
-            onChange={(event) => { setName(event.target.value); clearFieldError('name'); }}
-            error={Boolean(validationErrors.name)}
-            helperText={validationErrors.name}
+            {...nameField}
+            inputRef={nameRef}
+            error={Boolean(errors.name)}
+            helperText={errors.name?.message}
             autoComplete="name"
             required
             fullWidth
-            disabled={submitting}
+            disabled={isSubmitting}
           />
           <TextField
             label={messages.email}
-            name="email"
+            {...emailField}
+            inputRef={emailRef}
             type="email"
-            value={email}
-            onChange={(event) => { setEmail(event.target.value); clearFieldError('email'); }}
-            error={Boolean(validationErrors.email)}
-            helperText={validationErrors.email}
+            error={Boolean(errors.email)}
+            helperText={errors.email?.message}
             autoComplete="email"
             required
             fullWidth
-            disabled={submitting}
+            disabled={isSubmitting}
           />
           <TextField
             label={messages.comment}
-            name="body"
-            value={body}
-            onChange={(event) => { setBody(event.target.value); clearFieldError('body'); }}
-            error={Boolean(validationErrors.body)}
-            helperText={validationErrors.body}
+            {...bodyField}
+            inputRef={bodyRef}
+            error={Boolean(errors.body)}
+            helperText={errors.body?.message}
             multiline
             minRows={4}
             required
             fullWidth
-            disabled={submitting}
+            disabled={isSubmitting}
           />
           <Box>
             <Button
               type="submit"
               variant="contained"
-              disabled={submitting}
-              startIcon={submitting ? <CircularProgress size={18} color="inherit" aria-hidden="true" /> : undefined}
+              disabled={isSubmitting}
+              startIcon={isSubmitting ? <CircularProgress size={18} color="inherit" aria-hidden="true" /> : undefined}
             >
-              {submitting ? messages.submitting : messages.submitComment}
+              {isSubmitting ? messages.submitting : messages.submitComment}
             </Button>
           </Box>
           <Box component="span" role="status" aria-live="polite" className="visually-hidden">
-            {submitting ? messages.commentSubmitting : ''}
+            {isSubmitting ? messages.commentSubmitting : ''}
           </Box>
           {message && (
             <Alert severity={message.severity} role={message.severity === 'success' ? 'status' : 'alert'}>

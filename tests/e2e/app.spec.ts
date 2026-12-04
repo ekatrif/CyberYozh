@@ -52,6 +52,31 @@ test('shows a submitted comment immediately and drops it after reload', async ({
   await expect(page.getByText('Новый комментарий')).toHaveCount(0);
 });
 
+test('rejects whitespace-only fields, trims submitted values, and resets after success', async ({ page }) => {
+  await page.goto('/post-1-comments');
+  const name = page.getByRole('textbox', { name: /Имя/ });
+  const email = page.getByRole('textbox', { name: /Электронная почта/ });
+  const body = page.getByRole('textbox', { name: /Комментарий/ });
+
+  await name.fill('   ');
+  await email.fill(' author@example.com ');
+  await body.fill('   ');
+  await page.getByRole('button', { name: 'Отправить комментарий' }).click();
+  await expect(name).toBeFocused();
+  await expect(page.locator('main form')).toContainText('Укажите имя.');
+  await expect(items(page)).toHaveCount(2);
+
+  await name.fill('  Автор  ');
+  await body.fill('  Новый текст  ');
+  await page.getByRole('button', { name: 'Отправить комментарий' }).click();
+  await expect(items(page)).toHaveCount(3);
+  await expect(items(page).first()).toContainText('Новый текст');
+  await expect(items(page).first()).toContainText('Автор');
+  await expect(name).toHaveValue('');
+  await expect(email).toHaveValue('');
+  await expect(body).toHaveValue('');
+});
+
 test('retains form fields after a failed POST and succeeds on retry', async ({ page, request }) => {
   await request.post(`${mockUrl}/__control`, { data: { submit: 'error-once' } });
   await page.goto('/post-1-comments');
