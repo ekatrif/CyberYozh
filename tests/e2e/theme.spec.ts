@@ -65,6 +65,45 @@ test('manual mode survives navigation and reload on the exact post routes', asyn
   await expect(page.locator('html')).toHaveClass(/dark/);
 });
 
+test('theme selector does not flash system mode when switching language', async ({ page }) => {
+  await page.goto('/');
+  await chooseTheme(page, 'Тёмная');
+  await expect(page.getByRole('combobox', { name: 'Тема' })).toContainText('Тёмная');
+
+  await page.evaluate(() => {
+    const state = window as Window & { themeLabels?: string[] };
+    const labels: string[] = [];
+    const record = () => {
+      const label = document.querySelector('header [role="combobox"]')?.textContent?.trim();
+      if (label && labels.at(-1) !== label) labels.push(label);
+    };
+    record();
+    new MutationObserver(record).observe(document.documentElement, { childList: true, subtree: true, characterData: true });
+    state.themeLabels = labels;
+  });
+
+  await page.getByRole('combobox', { name: 'Язык: Русский' }).click();
+  await page.getByRole('option', { name: 'English' }).click();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await expect(page).toHaveTitle('Posts');
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', 'Posts and discussions');
+  await expect(page.getByRole('combobox', { name: 'Theme' })).toContainText('Dark');
+  await expect(page.locator('html')).toHaveClass(/dark/);
+
+  await page.getByRole('combobox', { name: 'Theme' }).click();
+  await page.getByRole('option', { name: 'Light' }).click();
+  await page.getByRole('combobox', { name: 'Language: English' }).click();
+  await page.getByRole('option', { name: 'Русский' }).click();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'ru');
+  await expect(page).toHaveTitle('Публикации');
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', 'Публикации и обсуждения');
+  await expect(page.getByRole('combobox', { name: 'Тема' })).toContainText('Светлая');
+  await expect(page.locator('html')).toHaveClass(/light/);
+  expect(await page.evaluate(() => (window as Window & { themeLabels?: string[] }).themeLabels)).toEqual([
+    'Тёмная', 'Dark', 'Light', 'Светлая',
+  ]);
+});
+
 test('theme control works by keyboard on mobile and styles the form', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 800 });
   await page.goto('/post-2-comments');

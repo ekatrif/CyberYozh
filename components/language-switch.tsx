@@ -3,6 +3,7 @@
 import Box from '@mui/material/Box';
 import MenuItem from '@mui/material/MenuItem';
 import Select from '@mui/material/Select';
+import { useRouter } from 'next/navigation';
 import { LOCALE_COOKIE, LOCALE_COOKIE_MAX_AGE_SECONDS } from '@/lib/constants';
 import { getMessages, parseLocale, type Locale } from '@/lib/i18n';
 
@@ -12,6 +13,7 @@ const languageOptions: { code: Locale; flag: string; name: string }[] = [
 ];
 
 export function LanguageSwitch({ locale }: { locale: Locale }) {
+  const router = useRouter();
   const messages = getMessages(locale);
   const selected = languageOptions.find((option) => option.code === locale) ?? languageOptions[0];
 
@@ -19,7 +21,7 @@ export function LanguageSwitch({ locale }: { locale: Locale }) {
     if (nextLocale === locale) return;
     const secure = location.protocol === 'https:' ? '; Secure' : '';
     document.cookie = `${LOCALE_COOKIE}=${nextLocale}; Path=/; Max-Age=${LOCALE_COOKIE_MAX_AGE_SECONDS}; SameSite=Lax${secure}`;
-    location.reload();
+    router.refresh();
   }
 
   return (

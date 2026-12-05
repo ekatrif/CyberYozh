@@ -18,13 +18,13 @@ export function ThemeSelect({ locale }: { locale: Locale }) {
   const messages = getMessages(locale);
 
   return (
-    <FormControl size="small" sx={{ minWidth: 132 }}>
+    <FormControl size="small" sx={{ minWidth: 132, visibility: mode === undefined ? 'hidden' : 'visible' }}>
       <InputLabel id="theme-mode-label">{messages.theme}</InputLabel>
       <Select
         labelId="theme-mode-label"
         id="theme-mode"
         label={messages.theme}
-        value={mode ?? 'system'}
+        value={mode ?? ''}
         disabled={mode === undefined}
         onChange={(event) => {
           if (isColorMode(event.target.value)) setMode(event.target.value);
