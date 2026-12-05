@@ -15,7 +15,7 @@ const shadows = {
     light: '0 6px 18px rgba(49, 91, 197, 0.2)',
     dark: '0 6px 18px rgba(0, 0, 0, 0.3)',
   },
-} as const;
+};
 
 const activePostCard = {
   transform: 'translateY(-4px)',

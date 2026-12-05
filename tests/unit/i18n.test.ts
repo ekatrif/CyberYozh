@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { formatApiErrorMessage, parseLocale, parsePreferredLocale } from '../../lib/i18n';
+import type { ApiErrorCode } from '../../lib/jsonplaceholder';
 
 describe('locale selection', () => {
   it('accepts only supported explicit locale values', () => {
@@ -31,7 +32,7 @@ describe('API error messages', () => {
     ['http', 'Сервис вернул ошибку', 'The service returned an error'],
     ['invalid-response', 'Сервис вернул некорректные данные', 'The service returned invalid data'],
     ['timeout', 'Время ожидания истекло', 'The request timed out'],
-  ] as const)('uses the selected language for %s', (code, ruReason, enReason) => {
+  ] satisfies [ApiErrorCode, string, string][])('uses the selected language for %s', (code, ruReason, enReason) => {
     expect(formatApiErrorMessage('Не удалось загрузить публикацию.', code, 'ru')).toContain(ruReason);
     expect(formatApiErrorMessage('Could not load the post.', code, 'en')).toContain(enReason);
   });

@@ -168,7 +168,7 @@ for (const language of [
     required: 'Enter your email address.',
     invalid: 'Enter a valid email address.',
   },
-] as const) {
+]) {
   test(`shows localized form validation without a browser popup (${language.code})`, async ({ page }) => {
     await page.context().addCookies([{ name: 'ui-locale', value: language.code, url: 'http://127.0.0.1:4320' }]);
     await page.goto('/post-2-comments');

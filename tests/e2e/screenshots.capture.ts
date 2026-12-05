@@ -48,7 +48,9 @@ test('capture the main pages with synthetic data', async ({ page, request }) => 
   await page.getByRole('option', { name: 'Тёмная' }).click();
   await expect(page.locator('html')).toHaveClass(/dark/);
   await page.evaluate(() => {
-    (document.activeElement as HTMLElement | null)?.blur();
+    if (document.activeElement instanceof HTMLElement) {
+      document.activeElement.blur();
+    }
     window.scrollTo(0, 0);
   });
   await capture(page, 'comments-dark-desktop.jpg');
