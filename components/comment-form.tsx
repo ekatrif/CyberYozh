@@ -10,11 +10,10 @@ import CardContent from '@mui/material/CardContent';
 import CircularProgress from '@mui/material/CircularProgress';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
-import { ApiError, submitComment, type Comment } from '@/lib/jsonplaceholder';
+import { ApiError, submitComment, type Comment, type NewComment } from '@/lib/jsonplaceholder';
 import { formatApiErrorMessage, getMessages, type Locale } from '@/lib/i18n';
 
 type FormMessage = { severity: 'error' | 'success'; text: string };
-type FormValues = { name: string; email: string; body: string };
 type CommentFormProps = {
   postId: number;
   onSubmitted: (comment: Comment) => void;
@@ -30,7 +29,7 @@ export function CommentForm({ postId, onSubmitted, locale }: CommentFormProps) {
     handleSubmit,
     reset,
     formState: { errors, isSubmitting },
-  } = useForm<FormValues>({
+  } = useForm<NewComment>({
     defaultValues: { name: '', email: '', body: '' },
   });
   const { ref: nameRef, ...nameField } = register('name', {
@@ -52,7 +51,7 @@ export function CommentForm({ postId, onSubmitted, locale }: CommentFormProps) {
 
   useEffect(() => () => requestController.current?.abort(), []);
 
-  async function submit(values: FormValues) {
+  async function submit(values: NewComment) {
     if (requestController.current) {
       return;
     }
