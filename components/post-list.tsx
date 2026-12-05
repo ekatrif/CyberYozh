@@ -10,6 +10,7 @@ import CircularProgress from '@mui/material/CircularProgress';
 import Typography from '@mui/material/Typography';
 import Link from 'next/link';
 import { NavigationPending } from '@/components/navigation-pending';
+import { postCardContentSx, postCardSx, postGridSx } from '@/components/post-card-layout';
 import { POSTS_PAGE_SIZE } from '@/lib/constants';
 import { ApiError, getPosts, type ApiErrorCode, type Post } from '@/lib/jsonplaceholder';
 import { formatApiErrorMessage, getMessages, type Locale } from '@/lib/i18n';
@@ -84,16 +85,16 @@ export function PostList({ initialPosts, locale }: { initialPosts: Post[]; local
 
   return (
     <>
-      <Box component="ul" aria-busy={loading} sx={{ listStyle: 'none', m: 0, p: 0, display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(2, minmax(0, 1fr))' }, gap: { xs: 2, sm: 2.5 } }}>
+      <Box component="ul" aria-busy={loading} sx={{ ...postGridSx, listStyle: 'none', m: 0, p: 0 }}>
         {posts.map((post) => (
           <Card
             component="li"
             key={post.id}
             className="post-card"
             variant="outlined"
-            sx={{ minWidth: 0, height: '100%' }}
+            sx={postCardSx}
           >
-            <CardContent sx={{ p: { xs: 2.5, sm: 3 }, '&:last-child': { pb: { xs: 2.5, sm: 3 } }, height: '100%', display: 'flex', flexDirection: 'column' }}>
+            <CardContent sx={postCardContentSx}>
               <Typography component="p" sx={{ color: 'primary.main', fontSize: '0.75rem', fontWeight: 800, letterSpacing: '0.12em', mb: 1.5 }}>
                 # {String(post.id).padStart(2, '0')}
               </Typography>

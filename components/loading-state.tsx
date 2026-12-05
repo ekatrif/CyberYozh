@@ -3,10 +3,10 @@ import Card from '@mui/material/Card';
 import CardContent from '@mui/material/CardContent';
 import Skeleton from '@mui/material/Skeleton';
 import Typography from '@mui/material/Typography';
+import { postCardContentSx, postCardSx, postGridSx } from '@/components/post-card-layout';
+import { POSTS_PAGE_SIZE } from '@/lib/constants';
 
 type LoadingStateProps = { text: string };
-
-const VISIBLE_POST_PLACEHOLDERS = 4;
 
 function LoadingStatus({ text }: LoadingStateProps) {
   return (
@@ -19,14 +19,11 @@ function LoadingStatus({ text }: LoadingStateProps) {
 export function PostsLoadingState({ text }: LoadingStateProps) {
   return (
     <>
-      <LoadingStatus text={text} />
-      <Box
-        aria-hidden="true"
-        sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(2, minmax(0, 1fr))' }, gap: { xs: 2, sm: 2.5 } }}
-      >
-        {Array.from({ length: VISIBLE_POST_PLACEHOLDERS }, (_, index) => (
-          <Card key={index} variant="outlined" sx={{ minWidth: 0, height: '100%' }}>
-            <CardContent sx={{ p: { xs: 2.5, sm: 3 }, '&:last-child': { pb: { xs: 2.5, sm: 3 } }, minHeight: 205, display: 'flex', flexDirection: 'column' }}>
+      <span role="status" aria-live="polite" className="visually-hidden">{text}</span>
+      <Box aria-hidden="true" sx={postGridSx}>
+        {Array.from({ length: POSTS_PAGE_SIZE }, (_, index) => (
+          <Card key={index} variant="outlined" sx={postCardSx}>
+            <CardContent sx={postCardContentSx}>
               <Skeleton animation="wave" variant="rounded" width={42} height={12} sx={{ mb: 2 }} />
               <Skeleton animation="wave" variant="rounded" width="92%" height={22} sx={{ mb: 1 }} />
               <Skeleton animation="wave" variant="rounded" width="68%" height={22} sx={{ mb: 3 }} />

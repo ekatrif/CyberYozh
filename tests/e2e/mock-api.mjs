@@ -56,6 +56,7 @@ const server = http.createServer(async (request, response) => {
 
   if (url.pathname === '/posts' && request.method === 'GET') {
     if (state.posts === 'slow') await pause();
+    if (state.posts === 'slow-layout') await new Promise((resolve) => setTimeout(resolve, 3500));
     if (state.posts === 'hang-once') {
       state.posts = 'ok';
       hang(response);

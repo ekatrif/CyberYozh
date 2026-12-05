@@ -55,13 +55,15 @@ test('rejects repeated IDs in the first page and recovers on retry', async ({ pa
 test('shows distinct accessible skeletons while posts and comments stream', async ({ page, request }) => {
   await page.setViewportSize({ width: 320, height: 800 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await request.post(`${mockUrl}/__control`, { data: { posts: 'slow' } });
+  await request.post(`${mockUrl}/__control`, { data: { posts: 'slow-layout' } });
   await page.goto('/', { waitUntil: 'commit' });
 
   const postsStatus = page.getByRole('status').filter({ hasText: 'Загрузка публикаций…' });
-  await expect(postsStatus).toBeVisible();
+  await expect(postsStatus).toHaveClass('visually-hidden');
   const postSkeletons = page.locator('main [aria-hidden="true"] .MuiCard-root');
-  await expect(postSkeletons).toHaveCount(4);
+  await expect(postSkeletons).toHaveCount(12);
+  const skeletonRect = await postSkeletons.first().boundingBox();
+  expect(skeletonRect).not.toBeNull();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
   const activeAnimations = await postSkeletons.first().locator('.MuiSkeleton-root').first().evaluate((element) =>
     element.getAnimations({ subtree: true }).length,
@@ -69,6 +71,10 @@ test('shows distinct accessible skeletons while posts and comments stream', asyn
   expect(activeAnimations).toBe(0);
   await expect(items(page)).toHaveCount(12);
   await expect(postsStatus).toHaveCount(0);
+  const postRect = await page.locator('main li.post-card').first().boundingBox();
+  expect(postRect).not.toBeNull();
+  expect(Math.abs(postRect!.y - skeletonRect!.y)).toBeLessThan(1);
+  expect(Math.abs(postRect!.height - skeletonRect!.height)).toBeLessThan(1);
 
   await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
   await request.post(`${mockUrl}/__control`, { data: { comments: 'slow' } });
@@ -82,6 +88,29 @@ test('shows distinct accessible skeletons while posts and comments stream', asyn
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
   await expect(items(page)).toHaveCount(2);
   await expect(commentsStatus).toHaveCount(0);
+});
+
+test('post skeletons keep the desktop grid geometry during loading', async ({ page, request }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await request.post(`${mockUrl}/__control`, { data: { posts: 'slow-layout' } });
+  await page.goto('/', { waitUntil: 'commit' });
+
+  const skeletons = page.locator('main [aria-hidden="true"] .MuiCard-root');
+  await expect(skeletons).toHaveCount(12);
+  const skeletonRects = await skeletons.evaluateAll((cards) => cards.slice(0, 3).map((card) => {
+    const { y, height } = card.getBoundingClientRect();
+    return { y, height };
+  }));
+
+  await expect(items(page)).toHaveCount(12);
+  const postRects = await page.locator('main li.post-card').evaluateAll((cards) => cards.slice(0, 3).map((card) => {
+    const { y, height } = card.getBoundingClientRect();
+    return { y, height };
+  }));
+  for (let index = 0; index < skeletonRects.length; index += 1) {
+    expect(Math.abs(postRects[index].y - skeletonRects[index].y)).toBeLessThan(1);
+    expect(Math.abs(postRects[index].height - skeletonRects[index].height)).toBeLessThan(1);
+  }
 });
 
 test('opens both exact post routes with the selected post and comments', async ({ page }) => {
