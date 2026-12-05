@@ -87,7 +87,7 @@ test('theme control works by keyboard on mobile and styles the form', async ({ p
 test('dark cards keep their hover and focus feedback', async ({ page }) => {
   await page.goto('/');
   await chooseTheme(page, 'Тёмная');
-  const card = page.locator('main li .post-card').first();
+  const card = page.locator('main li.post-card').first();
   await card.hover();
   await expect(card).toHaveCSS('border-color', 'rgb(168, 196, 255)');
   await expect(card).toHaveCSS('box-shadow', /rgba\(0, 0, 0, 0\.3\)/);

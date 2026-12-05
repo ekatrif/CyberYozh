@@ -1,7 +1,6 @@
 'use client';
 
 import Box from '@mui/material/Box';
-import FormControl from '@mui/material/FormControl';
 import MenuItem from '@mui/material/MenuItem';
 import Select from '@mui/material/Select';
 import { LOCALE_COOKIE, LOCALE_COOKIE_MAX_AGE_SECONDS } from '@/lib/constants';
@@ -24,34 +23,31 @@ export function LanguageSwitch({ locale }: { locale: Locale }) {
   }
 
   return (
-    <FormControl size="small" sx={{ minWidth: 100 }}>
-      <Select
-        value={locale}
-        onChange={(event) => {
-          const nextLocale = parseLocale(event.target.value);
-          if (nextLocale) changeLanguage(nextLocale);
-        }}
-        aria-label={`${messages.language}: ${selected.name}`}
-        renderValue={(value) => {
-          const option = languageOptions.find((item) => item.code === value) ?? selected;
-          return (
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
-              <span aria-hidden="true">{option.flag}</span>
-              <span>{option.code.toUpperCase()}</span>
-            </Box>
-          );
-        }}
-        sx={{ '& .MuiSelect-select': { py: 1.25 } }}
-      >
-        {languageOptions.map((option) => (
-          <MenuItem key={option.code} value={option.code}>
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-              <span aria-hidden="true">{option.flag}</span>
-              <span>{option.name}</span>
-            </Box>
-          </MenuItem>
-        ))}
-      </Select>
-    </FormControl>
+    <Select
+      size="small"
+      value={locale}
+      onChange={(event) => {
+        const nextLocale = parseLocale(event.target.value);
+        if (nextLocale) changeLanguage(nextLocale);
+      }}
+      aria-label={`${messages.language}: ${selected.name}`}
+      renderValue={(value) => {
+        const option = languageOptions.find((item) => item.code === value) ?? selected;
+        return (
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
+            <span aria-hidden="true">{option.flag}</span>
+            <span>{option.code.toUpperCase()}</span>
+          </Box>
+        );
+      }}
+      sx={{ minWidth: 100, '& .MuiSelect-select': { py: 1.25 } }}
+    >
+      {languageOptions.map((option) => (
+        <MenuItem key={option.code} value={option.code} sx={{ gap: 1 }}>
+          <span aria-hidden="true">{option.flag}</span>
+          <span>{option.name}</span>
+        </MenuItem>
+      ))}
+    </Select>
   );
 }

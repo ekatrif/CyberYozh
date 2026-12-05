@@ -78,28 +78,28 @@ export function PostList({ initialPosts, locale }: { initialPosts: Post[]; local
     <>
       <Box component="ul" aria-busy={loading} sx={{ listStyle: 'none', m: 0, p: 0, display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(2, minmax(0, 1fr))' }, gap: { xs: 2, sm: 2.5 } }}>
         {posts.map((post) => (
-          <Box component="li" key={post.id} sx={{ minWidth: 0 }}>
-            <Card
-              className="post-card"
-              variant="outlined"
-              sx={{ height: '100%' }}
-            >
-              <CardContent sx={{ p: { xs: 2.5, sm: 3 }, '&:last-child': { pb: { xs: 2.5, sm: 3 } }, height: '100%', display: 'flex', flexDirection: 'column' }}>
-                <Typography component="p" sx={{ color: 'primary.main', fontSize: '0.75rem', fontWeight: 800, letterSpacing: '0.12em', mb: 1.5 }}>
-                  # {String(post.id).padStart(2, '0')}
-                </Typography>
-                <Typography component="h2" variant="h2" sx={{ fontSize: { xs: '1.4rem', sm: '1.5rem' }, mb: 1.5, overflowWrap: 'anywhere' }}>
-                  <Link className="post-link" href={postHref(post.id)} prefetch={false}>
-                    {post.title}
-                    <NavigationPending message={messages.loading} />
-                  </Link>
-                </Typography>
-                <Typography component="p" color="text.secondary" sx={{ fontSize: '0.98rem', mt: 'auto' }}>
-                  {excerpt(post.body)}
-                </Typography>
-              </CardContent>
-            </Card>
-          </Box>
+          <Card
+            component="li"
+            key={post.id}
+            className="post-card"
+            variant="outlined"
+            sx={{ minWidth: 0, height: '100%' }}
+          >
+            <CardContent sx={{ p: { xs: 2.5, sm: 3 }, '&:last-child': { pb: { xs: 2.5, sm: 3 } }, height: '100%', display: 'flex', flexDirection: 'column' }}>
+              <Typography component="p" sx={{ color: 'primary.main', fontSize: '0.75rem', fontWeight: 800, letterSpacing: '0.12em', mb: 1.5 }}>
+                # {String(post.id).padStart(2, '0')}
+              </Typography>
+              <Typography component="h2" variant="h2" sx={{ fontSize: { xs: '1.4rem', sm: '1.5rem' }, mb: 1.5, overflowWrap: 'anywhere' }}>
+                <Link className="post-link" href={postHref(post.id)} prefetch={false}>
+                  {post.title}
+                  <NavigationPending message={messages.loading} />
+                </Link>
+              </Typography>
+              <Typography component="p" color="text.secondary" sx={{ fontSize: '0.98rem', mt: 'auto' }}>
+                {excerpt(post.body)}
+              </Typography>
+            </CardContent>
+          </Card>
         ))}
       </Box>
       {error && (
@@ -108,24 +108,23 @@ export function PostList({ initialPosts, locale }: { initialPosts: Post[]; local
         </Alert>
       )}
       {hasMore ? (
-        <Box sx={{ display: 'flex', justifyContent: 'center', mt: 4 }}>
-          <Button
-            variant="contained"
-            onClick={loadMore}
-            disabled={loading}
-            startIcon={loading ? <CircularProgress size={18} color="inherit" aria-hidden="true" /> : undefined}
-          >
-            {loading ? messages.loading : error ? messages.retry : messages.showMore}
-          </Button>
-        </Box>
+        <Button
+          variant="contained"
+          onClick={loadMore}
+          disabled={loading}
+          startIcon={loading ? <CircularProgress size={18} color="inherit" aria-hidden="true" /> : undefined}
+          sx={{ display: 'flex', width: 'fit-content', mx: 'auto', mt: 4 }}
+        >
+          {loading ? messages.loading : error ? messages.retry : messages.showMore}
+        </Button>
       ) : (
         <Typography component="p" color="text.secondary" sx={{ mt: 3, textAlign: 'center' }}>
           {messages.allPostsShown}
         </Typography>
       )}
-      <Box component="span" role="status" aria-live="polite" className="visually-hidden">
+      <span role="status" aria-live="polite" className="visually-hidden">
         {loading ? messages.loadingMorePosts : ''}
-      </Box>
+      </span>
     </>
   );
 }

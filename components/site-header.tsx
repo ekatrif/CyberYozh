@@ -9,10 +9,10 @@ import { getMessages, type Locale } from '@/lib/i18n';
 export function SiteHeader({ locale }: { locale: Locale }) {
   const messages = getMessages(locale);
   return (
-    <Box component="header" sx={{ bgcolor: 'background.paper', borderBottom: 1, borderColor: 'divider' }}>
-      <Container maxWidth={false} sx={{ maxWidth: '960px', py: { xs: 2, sm: 2.5 }, display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 2 }}>
+    <Container component="header" maxWidth={false} disableGutters sx={{ bgcolor: 'background.paper', borderBottom: 1, borderColor: 'divider' }}>
+      <Box sx={{ maxWidth: '960px', mx: 'auto', px: { xs: 2, sm: 3 }, py: { xs: 2, sm: 2.5 }, display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 2 }}>
         <Link href="/" className="brand-link" aria-label={messages.brandHome}>
-          <Box component="span" className="brand-mark" aria-hidden="true">P</Box>
+          <span className="brand-mark" aria-hidden="true">P</span>
           <Typography component="span" sx={{ fontWeight: 800, fontSize: '1.08rem', letterSpacing: '-0.03em' }}>
             {messages.brandTitle}
           </Typography>
@@ -21,7 +21,7 @@ export function SiteHeader({ locale }: { locale: Locale }) {
           <ThemeSelect locale={locale} />
           <LanguageSwitch locale={locale} />
         </Box>
-      </Container>
-    </Box>
+      </Box>
+    </Container>
   );
 }

@@ -150,9 +150,9 @@ export function CommentForm({ postId, onSubmitted, locale }: CommentFormProps) {
           >
             {isSubmitting ? messages.submitting : messages.submitComment}
           </Button>
-          <Box component="span" role="status" aria-live="polite" className="visually-hidden">
+          <span role="status" aria-live="polite" className="visually-hidden">
             {isSubmitting ? messages.commentSubmitting : ''}
-          </Box>
+          </span>
           {message && (
             <Alert severity={message.severity} role={message.severity === 'success' ? 'status' : 'alert'}>
               {message.text}

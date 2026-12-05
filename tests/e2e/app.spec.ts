@@ -299,7 +299,7 @@ test('supports mobile widths and keyboard navigation', async ({ page }) => {
   await expect(page.getByRole('combobox', { name: 'Язык: Русский' })).toBeFocused();
   await page.keyboard.press('Tab');
   await expect(page.locator('main li .post-link').first()).toBeFocused();
-  await expect(items(page).first().locator('.post-card')).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 0, -4)');
+  await expect(items(page).first()).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 0, -4)');
   await page.setViewportSize({ width: 390, height: 844 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });

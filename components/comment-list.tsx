@@ -42,21 +42,19 @@ export function CommentList({ postId, initialComments, locale }: CommentListProp
       ) : (
         <Box component="ul" sx={{ listStyle: 'none', m: 0, p: 0, display: 'grid', gap: 2.5 }}>
           {comments.map(({ key, data: comment }) => (
-            <Box component="li" key={key}>
-              <Card component="article" variant="outlined">
-                <CardContent sx={{ p: { xs: 2.5, sm: 3.5 }, '&:last-child': { pb: { xs: 2.5, sm: 3.5 } } }}>
-                  <Typography component="h3" variant="h3" sx={{ fontSize: { xs: '1.35rem', sm: '1.5rem' }, mb: 0.5 }}>
-                    {comment.name}
-                  </Typography>
-                  <MuiLink href={`mailto:${comment.email}`} sx={{ overflowWrap: 'anywhere', fontSize: '0.9rem' }}>
-                    {comment.email}
-                  </MuiLink>
-                  <Typography component="p" sx={{ mt: 2.5, whiteSpace: 'pre-line' }}>
-                    {comment.body}
-                  </Typography>
-                </CardContent>
-              </Card>
-            </Box>
+            <Card component="li" key={key} variant="outlined">
+              <CardContent component="article" sx={{ p: { xs: 2.5, sm: 3.5 }, '&:last-child': { pb: { xs: 2.5, sm: 3.5 } } }}>
+                <Typography component="h3" variant="h3" sx={{ fontSize: { xs: '1.35rem', sm: '1.5rem' }, mb: 0.5 }}>
+                  {comment.name}
+                </Typography>
+                <MuiLink href={`mailto:${comment.email}`} sx={{ overflowWrap: 'anywhere', fontSize: '0.9rem' }}>
+                  {comment.email}
+                </MuiLink>
+                <Typography component="p" sx={{ mt: 2.5, whiteSpace: 'pre-line' }}>
+                  {comment.body}
+                </Typography>
+              </CardContent>
+            </Card>
           ))}
         </Box>
       )}

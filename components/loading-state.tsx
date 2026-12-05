@@ -30,10 +30,8 @@ export function PostsLoadingState({ text }: LoadingStateProps) {
               <Skeleton animation="wave" variant="rounded" width={42} height={12} sx={{ mb: 2 }} />
               <Skeleton animation="wave" variant="rounded" width="92%" height={22} sx={{ mb: 1 }} />
               <Skeleton animation="wave" variant="rounded" width="68%" height={22} sx={{ mb: 3 }} />
-              <Box sx={{ mt: 'auto', display: 'grid', gap: 1 }}>
-                <Skeleton animation="wave" variant="rounded" height={15} />
-                <Skeleton animation="wave" variant="rounded" width="78%" height={15} />
-              </Box>
+              <Skeleton animation="wave" variant="rounded" height={15} sx={{ mt: 'auto', mb: 1 }} />
+              <Skeleton animation="wave" variant="rounded" width="78%" height={15} />
             </CardContent>
           </Card>
         ))}
