@@ -101,7 +101,7 @@ export default async function SlugPage({ params }: { params: Promise<{ slug: str
       <PageHeading eyebrow={formatMessage(messages.postNumber, post.id)} title={post.title} />
       <Card variant="outlined">
         <CardContent sx={{ p: { xs: 3, sm: 5 }, '&:last-child': { pb: { xs: 3, sm: 5 } } }}>
-          <Typography component="p" sx={{ whiteSpace: 'pre-line', fontSize: { xs: '1.08rem', sm: '1.18rem' }, maxWidth: '68ch' }}>
+          <Typography component="p" sx={{ fontSize: { xs: '1.08rem', sm: '1.18rem' } }}>
             {post.body}
           </Typography>
         </CardContent>

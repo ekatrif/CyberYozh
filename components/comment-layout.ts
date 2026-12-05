@@ -21,4 +21,4 @@ export const commentCardContentSx = {
 
 export const commentNameSx = { fontSize: { xs: '1.35rem', sm: '1.5rem' }, mb: 0.5 } as const;
 export const commentEmailSx = { overflowWrap: 'anywhere', fontSize: '0.9rem' } as const;
-export const commentBodySx = { mt: 2.5, whiteSpace: 'pre-line' } as const;
+export const commentBodySx = { mt: 2.5 } as const;
