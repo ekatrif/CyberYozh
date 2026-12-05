@@ -48,23 +48,13 @@ export function PostList({ initialPosts, locale }: { initialPosts: Post[]; local
     setError(null);
 
     try {
-      const newPosts = (await getPosts(offset, POSTS_PAGE_SIZE, controller.signal)).slice(0, POSTS_PAGE_SIZE);
+      const newPosts = await getPosts(offset, POSTS_PAGE_SIZE, controller.signal);
 
       if (controller.signal.aborted) {
         return;
       }
 
-      setPosts((current) => {
-        const seen = new Set(current.map((post) => post.id));
-        const unique = newPosts.filter((post) => {
-          if (seen.has(post.id)) {
-            return false;
-          }
-          seen.add(post.id);
-          return true;
-        });
-        return [...current, ...unique];
-      });
+      setPosts((current) => [...current, ...newPosts]);
       setOffset(offset + newPosts.length);
       setHasMore(newPosts.length === POSTS_PAGE_SIZE);
     } catch (caught) {
