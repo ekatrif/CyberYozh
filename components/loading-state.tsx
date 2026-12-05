@@ -4,9 +4,11 @@ import CardContent from '@mui/material/CardContent';
 import Skeleton from '@mui/material/Skeleton';
 import Typography from '@mui/material/Typography';
 
+type LoadingStateProps = { text: string };
+
 const VISIBLE_POST_PLACEHOLDERS = 4;
 
-function LoadingStatus({ text }: { text: string }) {
+function LoadingStatus({ text }: LoadingStateProps) {
   return (
     <Typography component="p" role="status" aria-live="polite" color="text.secondary" sx={{ fontWeight: 700, mb: 2 }}>
       {text}
@@ -14,7 +16,7 @@ function LoadingStatus({ text }: { text: string }) {
   );
 }
 
-export function PostsLoadingState({ text }: { text: string }) {
+export function PostsLoadingState({ text }: LoadingStateProps) {
   return (
     <>
       <LoadingStatus text={text} />
@@ -40,7 +42,7 @@ export function PostsLoadingState({ text }: { text: string }) {
   );
 }
 
-export function CommentsLoadingState({ text }: { text: string }) {
+export function CommentsLoadingState({ text }: LoadingStateProps) {
   return (
     <>
       <LoadingStatus text={text} />

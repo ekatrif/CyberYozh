@@ -15,16 +15,13 @@ import { formatApiErrorMessage, getMessages, type Locale } from '@/lib/i18n';
 
 type FormMessage = { severity: 'error' | 'success'; text: string };
 type FormValues = { name: string; email: string; body: string };
-
-export function CommentForm({
-  postId,
-  onSubmitted,
-  locale,
-}: {
+type CommentFormProps = {
   postId: number;
   onSubmitted: (comment: Comment) => void;
   locale: Locale;
-}) {
+};
+
+export function CommentForm({ postId, onSubmitted, locale }: CommentFormProps) {
   const messages = getMessages(locale);
   const [message, setMessage] = useState<FormMessage | null>(null);
   const requestController = useRef<AbortController | null>(null);

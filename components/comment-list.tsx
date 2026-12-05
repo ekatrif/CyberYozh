@@ -11,17 +11,15 @@ import { CommentForm } from '@/components/comment-form';
 import type { Comment } from '@/lib/jsonplaceholder';
 import { getMessages, type Locale } from '@/lib/i18n';
 
-type VisibleComment = { key: string; data: Comment };
-
-export function CommentList({
-  postId,
-  initialComments,
-  locale,
-}: {
+type CommentListProps = {
   postId: number;
   initialComments: Comment[];
   locale: Locale;
-}) {
+};
+
+type VisibleComment = { key: string; data: Comment };
+
+export function CommentList({ postId, initialComments, locale }: CommentListProps) {
   const messages = getMessages(locale);
   const [comments, setComments] = useState<VisibleComment[]>(() =>
     initialComments.map((comment, index) => ({ key: `initial-${index}-${comment.id}`, data: comment })),
