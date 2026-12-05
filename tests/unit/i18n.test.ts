@@ -1,6 +1,24 @@
 import { describe, expect, it } from 'vitest';
 import { formatApiErrorMessage, parseLocale, parsePreferredLocale } from '../../lib/i18n';
 import type { ApiErrorCode } from '../../lib/jsonplaceholder';
+import { en } from '../../lib/messages/en';
+import { ru } from '../../lib/messages/ru';
+
+function placeholdersByKey(dictionary: Record<string, string>) {
+  return Object.fromEntries(Object.entries(dictionary).map(([key, value]) => [
+    key,
+    [...value.matchAll(/\{([^{}]+)\}/g)].map((match) => match[1]).sort(),
+  ]));
+}
+
+describe('message templates', () => {
+  it('keeps the same placeholders in both languages', () => {
+    const ruPlaceholders = placeholdersByKey(ru);
+    expect(placeholdersByKey(en)).toEqual(ruPlaceholders);
+    expect(ruPlaceholders.postNumber).toEqual(['id']);
+    expect(ruPlaceholders.postFallbackTitle).toEqual(['id']);
+  });
+});
 
 describe('locale selection', () => {
   it('accepts only supported explicit locale values', () => {
