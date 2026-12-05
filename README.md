@@ -72,6 +72,10 @@ npm run build
 
 E2E-тесты сами запускают приложение и синтетический API на локальных портах 4320 и 4319. Для отдельной проверки с реальным JSONPlaceholder выполните `npm run test:smoke`; ей нужен доступ к внешнему API. [GitHub Actions](.github/workflows/ci.yml) запускает установку, типы, линтинг, unit-тесты, сборку и E2E при push и pull request. [Подтверждённый успешный запуск](https://github.com/ekatrif/CyberYozh/actions/runs/47328146634) проверил коммит `d2387fd`.
 
+Главная страница публичного демо прошла проверку в [W3C Nu Html Checker](https://validator.w3.org/nu/?doc=https%3A%2F%2Ftest-posts-psi.vercel.app%2F): ошибок и предупреждений нет.
+
+[![Результат проверки главной страницы в W3C Nu Html Checker](docs/validator.w3.org.png)](docs/validator.w3.org.png)
+
 ## Как устроен проект
 
 App Router и Server Components загружают первые публикации, выбранный пост и комментарии; `PostList` подгружает следующие страницы, а форма отправляет POST из браузера. API-клиент в [`lib/jsonplaceholder.ts`](lib/jsonplaceholder.ts) проверяет ответы сервиса. MUI выбран как набор готовых компонентов с единой темой для карточек, полей, кнопок и состояний интерфейса.
