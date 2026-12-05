@@ -316,6 +316,16 @@ test('returns 404 for invalid or missing IDs', async ({ page }) => {
   }
 });
 
+test('keeps HTTP 404 on both direct routes when the missing post responds slowly', async ({ page, request }) => {
+  await request.post(`${mockUrl}/__control`, { data: { post: 'slow' } });
+
+  for (const route of ['/post-999999', '/post-999999-comments']) {
+    const response = await page.goto(route);
+    expect(response?.status()).toBe(404);
+    await expect(page.getByRole('heading', { name: 'Страница не найдена' })).toBeVisible();
+  }
+});
+
 test('supports mobile widths and keyboard navigation', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 800 });
   await page.goto('/');
