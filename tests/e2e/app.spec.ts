@@ -22,6 +22,38 @@ test('loads 12, 24, then 36 unique posts', async ({ page }) => {
   expect(hrefs).toEqual(Array.from({ length: 36 }, (_, index) => `/post-${index + 1}`));
 });
 
+test('shows distinct accessible skeletons while posts and comments stream', async ({ page, request }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await request.post(`${mockUrl}/__control`, { data: { posts: 'slow' } });
+  await page.goto('/', { waitUntil: 'commit' });
+
+  const postsStatus = page.getByRole('status').filter({ hasText: 'Загрузка публикаций…' });
+  await expect(postsStatus).toBeVisible();
+  const postSkeletons = page.locator('main [aria-hidden="true"] .MuiCard-root');
+  await expect(postSkeletons).toHaveCount(4);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  const activeAnimations = await postSkeletons.first().locator('.MuiSkeleton-root').first().evaluate((element) =>
+    element.getAnimations({ subtree: true }).length,
+  );
+  expect(activeAnimations).toBe(0);
+  await expect(items(page)).toHaveCount(12);
+  await expect(postsStatus).toHaveCount(0);
+
+  await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
+  await request.post(`${mockUrl}/__control`, { data: { comments: 'slow' } });
+  await page.goto('/post-1-comments', { waitUntil: 'commit' });
+
+  const commentsStatus = page.getByRole('status').filter({ hasText: 'Загрузка комментариев…' });
+  await expect(commentsStatus).toBeVisible();
+  const commentSkeletons = page.locator('main [aria-hidden="true"] .MuiCard-root');
+  await expect(commentSkeletons).toHaveCount(3);
+  await expect(commentSkeletons.first()).toHaveCSS('background-color', 'rgb(27, 38, 52)');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  await expect(items(page)).toHaveCount(2);
+  await expect(commentsStatus).toHaveCount(0);
+});
+
 test('opens both exact post routes with the selected post and comments', async ({ page }) => {
   await page.goto('/post-2');
   await expect(page).toHaveURL(/\/post-2$/);

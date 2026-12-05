@@ -8,7 +8,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { CommentList } from '@/components/comment-list';
 import { LoadError } from '@/components/load-error';
-import { LoadingState } from '@/components/loading-state';
+import { CommentsLoadingState } from '@/components/loading-state';
 import { NavigationButton } from '@/components/navigation-button';
 import { NavigationPending } from '@/components/navigation-pending';
 import { PageHeading } from '@/components/page-heading';
@@ -83,7 +83,7 @@ export default async function SlugPage({ params }: { params: Promise<{ slug: str
     return (
       <Container component="main" maxWidth={false} className="page-shell">
         <PageHeading eyebrow={formatMessage(messages.postNumber, route.id)} title={messages.comments} description={post.title} />
-        <Suspense fallback={<LoadingState text={messages.loadingComments} />}>
+        <Suspense fallback={<CommentsLoadingState text={messages.loadingComments} />}>
           <CommentsContent postId={route.id} locale={locale} />
         </Suspense>
         <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 3, mt: 5 }}>

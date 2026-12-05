@@ -1,7 +1,7 @@
 import { Suspense } from 'react';
 import Container from '@mui/material/Container';
 import { LoadError } from '@/components/load-error';
-import { LoadingState } from '@/components/loading-state';
+import { PostsLoadingState } from '@/components/loading-state';
 import { PageHeading } from '@/components/page-heading';
 import { PostList } from '@/components/post-list';
 import { ApiError, getPosts, type Post } from '@/lib/jsonplaceholder';
@@ -35,7 +35,7 @@ export default async function HomePage() {
         title={messages.homeTitle}
         description={messages.homeDescription}
       />
-      <Suspense fallback={<LoadingState text={messages.loadingPosts} />}>
+      <Suspense fallback={<PostsLoadingState text={messages.loadingPosts} />}>
         <PostsContent locale={locale} />
       </Suspense>
     </Container>

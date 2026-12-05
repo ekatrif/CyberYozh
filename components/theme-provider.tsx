@@ -102,46 +102,6 @@ const theme = createTheme({
             textDecorationColor: 'currentColor',
           },
         },
-        '.loading-surface': {
-          boxShadow: shadows.surface.light,
-        },
-        '.dark .loading-surface': {
-          boxShadow: shadows.surface.dark,
-        },
-        '.loading-emblem': {
-          position: 'relative',
-          display: 'grid',
-          flex: '0 0 60px',
-          placeItems: 'center',
-          width: 60,
-          height: 60,
-          borderRadius: 18,
-        },
-        '.loading-emblem-ring': {
-          position: 'absolute',
-          inset: 7,
-          border: '3px solid',
-          borderRadius: '50%',
-          animation: 'loading-spin 1s linear infinite',
-        },
-        '.loading-emblem-letter': {
-          position: 'relative',
-          fontSize: '1.1rem',
-          fontWeight: 800,
-        },
-        '.loading-line': {
-          height: 10,
-          borderRadius: 999,
-          background: 'linear-gradient(90deg, var(--mui-palette-divider) 25%, var(--mui-palette-background-paper) 50%, var(--mui-palette-divider) 75%)',
-          backgroundSize: '200% 100%',
-          animation: 'loading-shimmer 1.8s ease-in-out infinite',
-        },
-        '@keyframes loading-spin': {
-          to: { transform: 'rotate(360deg)' },
-        },
-        '@keyframes loading-shimmer': {
-          to: { backgroundPosition: '-200% 0' },
-        },
         ':focus-visible, .page-shell button:focus-visible': {
           outline: '3px solid var(--mui-palette-primary-main)',
           outlineOffset: 3,
@@ -165,7 +125,6 @@ const theme = createTheme({
         },
         '@media (prefers-reduced-motion: reduce)': {
           '.post-link': { transition: 'none' },
-          '.loading-emblem-ring, .loading-line': { animation: 'none' },
         },
         '@media (max-width: 600px)': {
           '.page-shell': { paddingTop: 36, paddingBottom: 64 },
@@ -193,6 +152,16 @@ const theme = createTheme({
             },
           },
         }),
+      },
+    },
+    MuiSkeleton: {
+      styleOverrides: {
+        root: {
+          '@media (prefers-reduced-motion: reduce)': {
+            animation: 'none',
+            '&::after': { animation: 'none' },
+          },
+        },
       },
     },
     MuiButton: {

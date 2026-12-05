@@ -10,6 +10,8 @@ function hang(response) {
   });
 }
 
+const pause = () => new Promise((resolve) => setTimeout(resolve, 1500));
+
 const posts = Array.from({ length: 100 }, (_, index) => {
   const id = index + 1;
   return {
@@ -53,6 +55,7 @@ const server = http.createServer(async (request, response) => {
   }
 
   if (url.pathname === '/posts' && request.method === 'GET') {
+    if (state.posts === 'slow') await pause();
     if (state.posts === 'hang-once') {
       state.posts = 'ok';
       hang(response);
@@ -75,6 +78,7 @@ const server = http.createServer(async (request, response) => {
   if (commentsMatch) {
     const postId = Number(commentsMatch[1]);
     if (request.method === 'GET') {
+      if (state.comments === 'slow') await pause();
       if (state.comments === 'error') return send(response, 503, { error: 'Comments unavailable' });
       if (state.comments === 'empty') return send(response, 200, []);
       return send(response, 200, [1, 2].map((index) => ({
@@ -106,7 +110,7 @@ const server = http.createServer(async (request, response) => {
 
   const postMatch = /^\/posts\/(\d+)$/.exec(url.pathname);
   if (postMatch && request.method === 'GET') {
-    if (state.post === 'slow') await new Promise((resolve) => setTimeout(resolve, 1500));
+    if (state.post === 'slow') await pause();
     if (state.post === 'error') return send(response, 503, { error: 'Post unavailable' });
     const post = posts[Number(postMatch[1]) - 1];
     return post ? send(response, 200, post) : send(response, 404, {});
