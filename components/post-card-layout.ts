@@ -19,3 +19,21 @@ export const postCardContentSx = {
   display: 'flex',
   flexDirection: 'column',
 } as const;
+
+export const postNumberSx = {
+  color: 'primary.main',
+  fontSize: '0.75rem',
+  fontWeight: 800,
+  letterSpacing: '0.12em',
+  mb: 1.5,
+} as const;
+
+export const postTitleSx = {
+  display: 'inline',
+  fontSize: { xs: '1.4rem', sm: '1.5rem' },
+  overflowWrap: 'anywhere',
+} as const;
+
+export const postExcerptSx = { fontSize: '0.98rem', mt: 'auto' } as const;
+
+export const showMoreButtonSx = { display: 'flex', width: 'fit-content', mx: 'auto', mt: 4 } as const;

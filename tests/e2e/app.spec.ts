@@ -3,6 +3,28 @@ import { expect, test } from '@playwright/test';
 const mockUrl = 'http://127.0.0.1:4319';
 const items = (page: import('@playwright/test').Page) => page.locator('main ul li');
 
+async function visiblePostSkeletonSnapshot(page: import('@playwright/test').Page, limit: number) {
+  const snapshot = await page.waitForFunction((count) => {
+    const cards = [...document.querySelectorAll<HTMLElement>('main [aria-hidden="true"] .MuiCard-root')];
+    if (cards.length !== 12 || !cards[0]?.getClientRects().length) return false;
+    const status = document.querySelector('main [role="status"]');
+    if (!status?.textContent?.includes('Загрузка публикаций')) return false;
+
+    return {
+      rects: cards.slice(0, count).map((card) => {
+        const { y, height } = card.getBoundingClientRect();
+        return { y, height };
+      }),
+      statusHidden: status.classList.contains('visually-hidden'),
+      animations: cards[0].querySelector('.MuiSkeleton-root')?.getAnimations({ subtree: true }).length ?? -1,
+      scrollWidth: document.documentElement.scrollWidth,
+    };
+  }, limit);
+  const value = await snapshot.jsonValue();
+  if (!value) throw new Error('Visible post skeletons were not captured');
+  return value;
+}
+
 test.beforeEach(async ({ request }) => {
   const response = await request.post(`${mockUrl}/__control`, { data: { reset: true } });
   expect(response.ok()).toBeTruthy();
@@ -59,22 +81,16 @@ test('shows distinct accessible skeletons while posts and comments stream', asyn
   await page.goto('/', { waitUntil: 'commit' });
 
   const postsStatus = page.getByRole('status').filter({ hasText: 'Загрузка публикаций…' });
-  await expect(postsStatus).toHaveClass('visually-hidden');
-  const postSkeletons = page.locator('main [aria-hidden="true"] .MuiCard-root');
-  await expect(postSkeletons).toHaveCount(12);
-  const skeletonRect = await postSkeletons.first().boundingBox();
-  expect(skeletonRect).not.toBeNull();
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
-  const activeAnimations = await postSkeletons.first().locator('.MuiSkeleton-root').first().evaluate((element) =>
-    element.getAnimations({ subtree: true }).length,
-  );
-  expect(activeAnimations).toBe(0);
+  const snapshot = await visiblePostSkeletonSnapshot(page, 1);
+  expect(snapshot.statusHidden).toBe(true);
+  expect(snapshot.scrollWidth).toBeLessThanOrEqual(320);
+  expect(snapshot.animations).toBe(0);
   await expect(items(page)).toHaveCount(12);
   await expect(postsStatus).toHaveCount(0);
   const postRect = await page.locator('main li.post-card').first().boundingBox();
   expect(postRect).not.toBeNull();
-  expect(Math.abs(postRect!.y - skeletonRect!.y)).toBeLessThan(1);
-  expect(Math.abs(postRect!.height - skeletonRect!.height)).toBeLessThan(1);
+  expect(Math.abs(postRect!.y - snapshot.rects[0].y)).toBeLessThan(1);
+  expect(Math.abs(postRect!.height - snapshot.rects[0].height)).toBeLessThan(1);
 
   await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
   await request.post(`${mockUrl}/__control`, { data: { comments: 'slow' } });
@@ -95,12 +111,7 @@ test('post skeletons keep the desktop grid geometry during loading', async ({ pa
   await request.post(`${mockUrl}/__control`, { data: { posts: 'slow-layout' } });
   await page.goto('/', { waitUntil: 'commit' });
 
-  const skeletons = page.locator('main [aria-hidden="true"] .MuiCard-root');
-  await expect(skeletons).toHaveCount(12);
-  const skeletonRects = await skeletons.evaluateAll((cards) => cards.slice(0, 3).map((card) => {
-    const { y, height } = card.getBoundingClientRect();
-    return { y, height };
-  }));
+  const { rects: skeletonRects } = await visiblePostSkeletonSnapshot(page, 3);
 
   await expect(items(page)).toHaveCount(12);
   const postRects = await page.locator('main li.post-card').evaluateAll((cards) => cards.slice(0, 3).map((card) => {
@@ -117,7 +128,7 @@ test('opens both exact post routes with the selected post and comments', async (
   await page.goto('/post-2');
   await expect(page).toHaveURL(/\/post-2$/);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Тестовая публикация 2');
-  await expect(page.locator('main article')).toContainText('Полный текст публикации 2.');
+  await expect(page.locator('main .MuiCard-root')).toContainText('Полный текст публикации 2.');
   await page.getByRole('link', { name: 'Смотреть комментарии' }).click();
   await expect(page).toHaveURL(/\/post-2-comments$/);
   await expect(items(page)).toHaveCount(2);
@@ -274,7 +285,7 @@ test('cancels a pending next page when opening a post', async ({ page, request }
 test('handles empty and failed server responses with retry', async ({ page, request }) => {
   await request.post(`${mockUrl}/__control`, { data: { posts: 'empty' } });
   await page.goto('/');
-  await expect(page.getByText('Публикаций пока нет.')).toBeVisible();
+  await expect(page.getByRole('alert').filter({ hasText: 'Публикаций пока нет.' })).toBeVisible();
 
   await request.post(`${mockUrl}/__control`, { data: { posts: 'invalid' } });
   await page.goto('/');
@@ -296,7 +307,7 @@ test('handles empty and failed server responses with retry', async ({ page, requ
 
   await request.post(`${mockUrl}/__control`, { data: { comments: 'empty' } });
   await page.goto('/post-1-comments');
-  await expect(page.getByText('Пока нет комментариев.')).toBeVisible();
+  await expect(page.getByRole('alert').filter({ hasText: 'Пока нет комментариев.' })).toBeVisible();
   await request.post(`${mockUrl}/__control`, { data: { comments: 'error' } });
   await page.goto('/post-1-comments');
   await expect(page.locator('main [role="alert"]')).toContainText('Не удалось загрузить комментарии');

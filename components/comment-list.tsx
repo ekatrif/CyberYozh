@@ -8,6 +8,7 @@ import CardContent from '@mui/material/CardContent';
 import MuiLink from '@mui/material/Link';
 import Typography from '@mui/material/Typography';
 import { CommentForm } from '@/components/comment-form';
+import { commentBodySx, commentCardContentSx, commentEmailSx, commentNameSx, commentsCountSx, commentsGridSx, commentsTitleSx } from '@/components/comment-layout';
 import type { Comment } from '@/lib/jsonplaceholder';
 import { getMessages, type Locale } from '@/lib/i18n';
 
@@ -34,23 +35,23 @@ export function CommentList({ postId, initialComments, locale }: CommentListProp
   return (
     <>
       <CommentForm postId={postId} onSubmitted={handleSubmitted} locale={locale} />
-      <Typography component="h2" variant="h2" sx={{ fontSize: { xs: '1.8rem', sm: '2.2rem' }, mb: 3 }}>
-        {messages.comments} <Box component="span" sx={{ color: 'text.secondary', fontFamily: 'inherit', fontSize: '0.65em' }}>({comments.length})</Box>
+      <Typography component="h2" variant="h2" sx={commentsTitleSx}>
+        {messages.comments} <Box component="span" sx={commentsCountSx}>({comments.length})</Box>
       </Typography>
       {comments.length === 0 ? (
         <Alert severity="info">{messages.commentsEmpty}</Alert>
       ) : (
-        <Box component="ul" sx={{ listStyle: 'none', m: 0, p: 0, display: 'grid', gap: 2.5 }}>
+        <Box component="ul" sx={commentsGridSx}>
           {comments.map(({ key, data: comment }) => (
             <Card component="li" key={key} variant="outlined">
-              <CardContent component="article" sx={{ p: { xs: 2.5, sm: 3.5 }, '&:last-child': { pb: { xs: 2.5, sm: 3.5 } } }}>
-                <Typography component="h3" variant="h3" sx={{ fontSize: { xs: '1.35rem', sm: '1.5rem' }, mb: 0.5 }}>
+              <CardContent component="article" sx={commentCardContentSx}>
+                <Typography component="h3" variant="h3" sx={commentNameSx}>
                   {comment.name}
                 </Typography>
-                <MuiLink href={`mailto:${comment.email}`} sx={{ overflowWrap: 'anywhere', fontSize: '0.9rem' }}>
+                <MuiLink href={`mailto:${comment.email}`} sx={commentEmailSx}>
                   {comment.email}
                 </MuiLink>
-                <Typography component="p" sx={{ mt: 2.5, whiteSpace: 'pre-line' }}>
+                <Typography component="p" sx={commentBodySx}>
                   {comment.body}
                 </Typography>
               </CardContent>

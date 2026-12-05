@@ -83,7 +83,7 @@ export default async function SlugPage({ params }: { params: Promise<{ slug: str
     return (
       <Container component="main" maxWidth={false} className="page-shell">
         <PageHeading eyebrow={formatMessage(messages.postNumber, route.id)} title={messages.comments} description={post.title} />
-        <Suspense fallback={<CommentsLoadingState text={messages.loadingComments} />}>
+        <Suspense fallback={<CommentsLoadingState text={messages.loadingComments} locale={locale} />}>
           <CommentsContent postId={route.id} locale={locale} />
         </Suspense>
         <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 3, mt: 5 }}>
@@ -99,7 +99,7 @@ export default async function SlugPage({ params }: { params: Promise<{ slug: str
   return (
     <Container component="main" maxWidth={false} className="page-shell">
       <PageHeading eyebrow={formatMessage(messages.postNumber, post.id)} title={post.title} />
-      <Card component="article" variant="outlined">
+      <Card variant="outlined">
         <CardContent sx={{ p: { xs: 3, sm: 5 }, '&:last-child': { pb: { xs: 3, sm: 5 } } }}>
           <Typography component="p" sx={{ whiteSpace: 'pre-line', fontSize: { xs: '1.08rem', sm: '1.18rem' }, maxWidth: '68ch' }}>
             {post.body}

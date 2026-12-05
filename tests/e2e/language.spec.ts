@@ -107,7 +107,7 @@ test('translates loading feedback, empty and error states, and POST result', asy
   await request.post(`${mockUrl}/__control`, { data: { reset: true } });
   await request.post(`${mockUrl}/__control`, { data: { comments: 'empty' } });
   await page.goto('/post-2-comments');
-  await expect(page.getByText('There are no comments yet.')).toBeVisible();
+  await expect(page.getByRole('alert').filter({ hasText: 'There are no comments yet.' })).toBeVisible();
   await request.post(`${mockUrl}/__control`, { data: { comments: 'error' } });
   await page.goto('/post-2-comments');
   await expect(page.locator('main [role="alert"]')).toContainText('Could not load comments.');

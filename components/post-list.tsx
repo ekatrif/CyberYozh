@@ -10,7 +10,7 @@ import CircularProgress from '@mui/material/CircularProgress';
 import Typography from '@mui/material/Typography';
 import Link from 'next/link';
 import { NavigationPending } from '@/components/navigation-pending';
-import { postCardContentSx, postCardSx, postGridSx } from '@/components/post-card-layout';
+import { postCardContentSx, postCardSx, postExcerptSx, postGridSx, postNumberSx, postTitleSx, showMoreButtonSx } from '@/components/post-card-layout';
 import { POSTS_PAGE_SIZE } from '@/lib/constants';
 import { ApiError, getPosts, type ApiErrorCode, type Post } from '@/lib/jsonplaceholder';
 import { formatApiErrorMessage, getMessages, type Locale } from '@/lib/i18n';
@@ -95,16 +95,16 @@ export function PostList({ initialPosts, locale }: { initialPosts: Post[]; local
             sx={postCardSx}
           >
             <CardContent sx={postCardContentSx}>
-              <Typography component="p" sx={{ color: 'primary.main', fontSize: '0.75rem', fontWeight: 800, letterSpacing: '0.12em', mb: 1.5 }}>
+              <Typography component="p" sx={postNumberSx}>
                 # {String(post.id).padStart(2, '0')}
               </Typography>
-              <Typography component="h2" variant="h2" sx={{ fontSize: { xs: '1.4rem', sm: '1.5rem' }, mb: 1.5, overflowWrap: 'anywhere' }}>
-                <Link className="post-link" href={postHref(post.id)} prefetch={false}>
+              <Link className="post-link" href={postHref(post.id)} prefetch={false}>
+                <Typography component="h2" variant="h2" sx={postTitleSx}>
                   {post.title}
-                  <NavigationPending message={messages.loading} />
-                </Link>
-              </Typography>
-              <Typography component="p" color="text.secondary" sx={{ fontSize: '0.98rem', mt: 'auto' }}>
+                </Typography>
+                <NavigationPending message={messages.loading} />
+              </Link>
+              <Typography component="p" color="text.secondary" sx={postExcerptSx}>
                 {excerpt(post.body)}
               </Typography>
             </CardContent>
@@ -122,7 +122,7 @@ export function PostList({ initialPosts, locale }: { initialPosts: Post[]; local
           onClick={loadMore}
           disabled={loading}
           startIcon={loading ? <CircularProgress size={18} color="inherit" aria-hidden="true" /> : undefined}
-          sx={{ display: 'flex', width: 'fit-content', mx: 'auto', mt: 4 }}
+          sx={showMoreButtonSx}
         >
           {loading ? messages.loading : error ? messages.retry : messages.showMore}
         </Button>

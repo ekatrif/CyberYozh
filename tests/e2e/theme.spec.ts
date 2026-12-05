@@ -110,7 +110,7 @@ test('dark theme keeps feedback and form controls readable', async ({ page, requ
 
   await request.post(`${mockUrl}/__control`, { data: { posts: 'empty' } });
   await page.goto('/');
-  await expect(page.getByText('Публикаций пока нет.')).toBeVisible();
+  await expect(page.getByRole('alert').filter({ hasText: 'Публикаций пока нет.' })).toBeVisible();
   await expect(page.locator('html')).toHaveClass(/dark/);
 
   await request.post(`${mockUrl}/__control`, { data: { posts: 'error' } });

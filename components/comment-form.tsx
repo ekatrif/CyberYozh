@@ -10,6 +10,7 @@ import CardContent from '@mui/material/CardContent';
 import CircularProgress from '@mui/material/CircularProgress';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
+import { commentFormButtonSx, commentFormCardSx, commentFormContentSx, commentFormDescriptionSx, commentFormGridSx, commentFormTitleSx } from '@/components/comment-layout';
 import { ApiError, submitComment, type Comment, type NewComment } from '@/lib/jsonplaceholder';
 import { formatApiErrorMessage, getMessages, type Locale } from '@/lib/i18n';
 
@@ -90,12 +91,12 @@ export function CommentForm({ postId, onSubmitted, locale }: CommentFormProps) {
   }
 
   return (
-    <Card component="section" variant="outlined" sx={{ mb: { xs: 4, sm: 5 } }}>
-      <CardContent sx={{ p: { xs: 2.5, sm: 4 }, '&:last-child': { pb: { xs: 2.5, sm: 4 } } }}>
-        <Typography component="h2" variant="h2" sx={{ fontSize: { xs: '1.65rem', sm: '2rem' }, mb: 1 }}>
+    <Card component="section" variant="outlined" sx={commentFormCardSx}>
+      <CardContent sx={commentFormContentSx}>
+        <Typography component="h2" variant="h2" sx={commentFormTitleSx}>
           {messages.commentFormTitle}
         </Typography>
-        <Typography component="p" color="text.secondary" sx={{ mb: 3 }}>
+        <Typography component="p" color="text.secondary" sx={commentFormDescriptionSx}>
           {messages.commentFormDescription}
         </Typography>
         <Box
@@ -103,7 +104,7 @@ export function CommentForm({ postId, onSubmitted, locale }: CommentFormProps) {
           onSubmit={onSubmit}
           noValidate
           aria-busy={isSubmitting}
-          sx={{ display: 'grid', gap: 2.5 }}
+          sx={commentFormGridSx}
         >
           <TextField
             label={messages.name}
@@ -145,7 +146,7 @@ export function CommentForm({ postId, onSubmitted, locale }: CommentFormProps) {
             variant="contained"
             disabled={isSubmitting}
             startIcon={isSubmitting ? <CircularProgress size={18} color="inherit" aria-hidden="true" /> : undefined}
-            sx={{ justifySelf: 'start' }}
+            sx={commentFormButtonSx}
           >
             {isSubmitting ? messages.submitting : messages.submitComment}
           </Button>

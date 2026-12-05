@@ -82,6 +82,8 @@ const theme = createTheme({
           font: '800 18px var(--font-manrope), Arial, sans-serif',
         },
         '.post-link': {
+          display: 'block',
+          marginBottom: 'calc(1.5 * var(--mui-spacing))',
           color: 'var(--mui-palette-text-primary)',
           textDecoration: 'underline',
           textDecorationColor: 'transparent',
