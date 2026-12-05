@@ -71,6 +71,13 @@ const server = http.createServer(async (request, response) => {
     if (state.posts === 'invalid') return send(response, 200, [{ id: 'invalid' }]);
     const offset = Number(url.searchParams.get('_start') ?? 0);
     const limit = Number(url.searchParams.get('_limit') ?? 100);
+    if (state.posts === 'duplicate-initial' && offset === 0) {
+      return send(response, 200, [posts[0], posts[0], ...posts.slice(2, 12)]);
+    }
+    if (state.posts === 'overlap-once' && offset === 12) {
+      state.posts = 'ok';
+      return send(response, 200, [posts[11], ...posts.slice(12, 23)]);
+    }
     return send(response, 200, posts.slice(offset, offset + limit));
   }
 

@@ -138,7 +138,11 @@ export async function getPosts(offset = 0, limit = POSTS_PAGE_SIZE, signal?: Abo
 
   const query = new URLSearchParams({ _start: String(offset), _limit: String(limit) });
   const data = await requestJson(`/posts?${query}`, { signal });
-  return expectList(data, isPost);
+  const posts = expectList(data, isPost);
+  if (posts.length > limit || new Set(posts.map((post) => post.id)).size !== posts.length) {
+    throw new ApiError('invalid-response');
+  }
+  return posts;
 }
 
 export async function getPost(id: number, signal?: AbortSignal): Promise<Post | null> {

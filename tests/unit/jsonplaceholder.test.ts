@@ -47,6 +47,14 @@ describe('getPosts', () => {
     await expect(getPosts()).rejects.toMatchObject({ code: 'invalid-response' });
   });
 
+  it('rejects repeated IDs and a page longer than requested', async () => {
+    mockFetch(Response.json([post, { ...post }]));
+    await expect(getPosts(0, 2)).rejects.toMatchObject({ code: 'invalid-response' });
+
+    mockFetch(Response.json([post, { ...post, id: 2 }]));
+    await expect(getPosts(0, 1)).rejects.toMatchObject({ code: 'invalid-response' });
+  });
+
   it('normalizes network and HTTP errors', async () => {
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('offline')));
     await expect(getPosts()).rejects.toMatchObject({ code: 'network' });

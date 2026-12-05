@@ -22,6 +22,36 @@ test('loads 12, 24, then 36 unique posts', async ({ page }) => {
   expect(hrefs).toEqual(Array.from({ length: 36 }, (_, index) => `/post-${index + 1}`));
 });
 
+test('omits overlapping IDs and advances by the fetched page size', async ({ page, request }) => {
+  await page.goto('/');
+  await expect(items(page)).toHaveCount(12);
+  await request.post(`${mockUrl}/__control`, { data: { posts: 'overlap-once' } });
+
+  await page.getByRole('button', { name: 'Показать ещё' }).click();
+  await expect(items(page)).toHaveCount(23);
+  await page.getByRole('button', { name: 'Показать ещё' }).click();
+  await expect(items(page)).toHaveCount(35);
+
+  const hrefs = await page.locator('main li .post-link').evaluateAll((links) =>
+    links.map((link) => link.getAttribute('href')),
+  );
+  expect(hrefs).toEqual([
+    ...Array.from({ length: 23 }, (_, index) => `/post-${index + 1}`),
+    ...Array.from({ length: 12 }, (_, index) => `/post-${index + 25}`),
+  ]);
+});
+
+test('rejects repeated IDs in the first page and recovers on retry', async ({ page, request }) => {
+  await request.post(`${mockUrl}/__control`, { data: { posts: 'duplicate-initial' } });
+  await page.goto('/');
+  await expect(page.locator('main [role="alert"]')).toContainText('Сервис вернул некорректные данные.');
+  await expect(items(page)).toHaveCount(0);
+
+  await request.post(`${mockUrl}/__control`, { data: { posts: 'ok' } });
+  await page.getByRole('link', { name: 'Повторить загрузку' }).click();
+  await expect(items(page)).toHaveCount(12);
+});
+
 test('shows distinct accessible skeletons while posts and comments stream', async ({ page, request }) => {
   await page.setViewportSize({ width: 320, height: 800 });
   await page.emulateMedia({ reducedMotion: 'reduce' });

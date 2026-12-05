@@ -54,7 +54,15 @@ export function PostList({ initialPosts, locale }: { initialPosts: Post[]; local
         return;
       }
 
-      setPosts((current) => [...current, ...newPosts]);
+      setPosts((current) => {
+        const seen = new Set(current.map((post) => post.id));
+        const uniquePosts = newPosts.filter((post) => {
+          if (seen.has(post.id)) return false;
+          seen.add(post.id);
+          return true;
+        });
+        return [...current, ...uniquePosts];
+      });
       setOffset(offset + newPosts.length);
       setHasMore(newPosts.length === POSTS_PAGE_SIZE);
     } catch (caught) {
