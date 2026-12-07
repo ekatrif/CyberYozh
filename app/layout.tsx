@@ -2,14 +2,19 @@ import type { Metadata } from 'next';
 import { AppRouterCacheProvider } from '@mui/material-nextjs/v16-appRouter';
 import CssBaseline from '@mui/material/CssBaseline';
 import InitColorSchemeScript from '@mui/material/InitColorSchemeScript';
-import { Manrope } from 'next/font/google';
+import localFont from 'next/font/local';
 import { AppThemeProvider } from '@/components/theme-provider';
 import { LocaleProvider } from '@/components/locale-provider';
 import { SiteHeader } from '@/components/site-header';
 import { getLocale } from '@/lib/get-locale';
 import { getMessages } from '@/lib/i18n';
 
-const manrope = Manrope({ subsets: ['latin', 'cyrillic'], display: 'swap', variable: '--font-manrope' });
+const manrope = localFont({
+  src: '../assets/fonts/Manrope-Variable.ttf',
+  weight: '200 800',
+  display: 'swap',
+  variable: '--font-manrope',
+});
 
 export async function generateMetadata(): Promise<Metadata> {
   const messages = getMessages(await getLocale());
