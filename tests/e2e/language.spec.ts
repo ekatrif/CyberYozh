@@ -11,11 +11,15 @@ test.describe('first visit language', () => {
   test.use({ locale: 'en-US' });
 
   test('uses browser language and keeps an explicit choice', async ({ page, request }) => {
-    for (const route of ['/', '/post-2', '/post-2-comments']) {
+    for (const [route, title] of [
+      ['/', 'Posts'],
+      ['/post-2', 'Тестовая публикация 2 · Posts'],
+      ['/post-2-comments', 'Comments: Тестовая публикация 2 · Posts'],
+    ]) {
       const response = await page.goto(route);
       expect(response?.status()).toBe(200);
       expect(await response?.text()).toMatch(/<html[^>]*lang="en"/);
-      await expect(page).toHaveTitle('Posts');
+      await expect(page).toHaveTitle(title);
     }
 
     const missing = await page.goto('/post-0');
@@ -42,17 +46,21 @@ test.describe('first visit language', () => {
 test('renders the selected language in initial HTML, metadata, and every exact route', async ({ page }) => {
   await page.context().addCookies([{ name: 'ui-locale', value: 'en', url: 'http://127.0.0.1:4320' }]);
 
-  for (const [route, heading] of [
-    ['/', 'Post feed'],
-    ['/post-2', 'Тестовая публикация 2'],
-    ['/post-2-comments', 'Comments'],
+  for (const [route, heading, title, description] of [
+    ['/', 'Post feed', 'Posts', 'Posts and discussions'],
+    ['/post-2', 'Тестовая публикация 2', 'Тестовая публикация 2 · Posts', 'Полный текст публикации 2. Это предложение делает проверку текста однозначной.'],
+    ['/post-2-comments', 'Comments', 'Comments: Тестовая публикация 2 · Posts', 'Comments: Тестовая публикация 2'],
   ]) {
     const response = await page.goto(route);
     expect(response?.status()).toBe(200);
     expect(await response?.text()).toMatch(/<html[^>]*lang="en"/);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(heading);
-    await expect(page).toHaveTitle('Posts');
-    await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', 'Posts and discussions');
+    await expect(page).toHaveTitle(title);
+    await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', description);
+    if (route !== '/') {
+      await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', title);
+      await expect(page.locator('meta[property="og:description"]')).toHaveAttribute('content', description);
+    }
     await expect(page.getByRole('combobox', { name: 'Language: English' })).toContainText('EN');
   }
 
@@ -61,6 +69,13 @@ test('renders the selected language in initial HTML, metadata, and every exact r
   await page.goto('/post-0');
   await expect(page.getByRole('heading', { name: 'Page not found' })).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+
+  await page.context().addCookies([{ name: 'ui-locale', value: 'ru', url: 'http://127.0.0.1:4320' }]);
+  await page.goto('/post-2');
+  await expect(page).toHaveTitle('Тестовая публикация 2 · Публикации');
+  await page.goto('/post-2-comments');
+  await expect(page).toHaveTitle('Комментарии: Тестовая публикация 2 · Публикации');
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', 'Комментарии: Тестовая публикация 2');
 });
 
 test('switches both ways, keeps the current post ID and survives reload', async ({ page }) => {

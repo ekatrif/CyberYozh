@@ -71,6 +71,8 @@ test('shows distinct accessible skeletons while posts and comments stream', asyn
   await page.goto('/', { waitUntil: 'commit' });
 
   const postsStatus = page.getByRole('status').filter({ hasText: 'Загрузка публикаций…' });
+  // The header can finish hydrating while the fallback is visible; compare after its height settles.
+  await expect(page.getByRole('combobox', { name: 'Тема' })).toBeVisible();
   const snapshot = await visiblePostSkeletonSnapshot(page, 1);
   expect(snapshot.statusHidden).toBe(true);
   expect(snapshot.scrollWidth).toBeLessThanOrEqual(320);

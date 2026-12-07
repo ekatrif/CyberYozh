@@ -40,6 +40,21 @@ test('returns HTTP 404 for invalid and missing post IDs', async ({ page }) => {
   }
 });
 
+test('fetches each post only once for metadata and page content', async ({ page, request }) => {
+  for (const [route, title] of [
+    ['/post-2', 'Тестовая публикация 2 · Публикации'],
+    ['/post-2-comments', 'Комментарии: Тестовая публикация 2 · Публикации'],
+  ]) {
+    await request.post(`${mockUrl}/__control`, { data: { reset: true } });
+    const response = await page.goto(route);
+    expect(response?.status()).toBe(200);
+    await expect(page).toHaveTitle(title);
+
+    const metrics = await request.post(`${mockUrl}/__control`, { data: {} });
+    expect((await metrics.json()).postRequests).toBe(1);
+  }
+});
+
 test('keeps streamed MUI styles in the document head across loaded and fallback states', async ({ request }) => {
   const cases = [
     { route: '/', control: {} },

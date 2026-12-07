@@ -1,7 +1,7 @@
 import http from 'node:http';
 
 const port = Number(process.env.MOCK_API_PORT ?? 4319);
-const initialState = () => ({ posts: 'ok', post: 'ok', comments: 'ok', submit: 'ok', aborted: 0 });
+const initialState = () => ({ posts: 'ok', post: 'ok', comments: 'ok', submit: 'ok', aborted: 0, postRequests: 0 });
 let state = initialState();
 
 function hang(response) {
@@ -111,6 +111,7 @@ const server = http.createServer(async (request, response) => {
 
   const postMatch = /^\/posts\/(\d+)$/.exec(url.pathname);
   if (postMatch && request.method === 'GET') {
+    state.postRequests += 1;
     if (state.post === 'slow') await pause();
     if (state.post === 'error') return send(response, 503, { error: 'Post unavailable' });
     const post = posts[Number(postMatch[1]) - 1];

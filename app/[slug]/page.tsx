@@ -1,4 +1,5 @@
-import { Suspense } from 'react';
+import { cache, Suspense } from 'react';
+import type { Metadata } from 'next';
 import Box from '@mui/material/Box';
 import Card from '@mui/material/Card';
 import CardContent from '@mui/material/CardContent';
@@ -16,6 +17,34 @@ import { ApiError, getComments, getPost, type Comment, type Post } from '@/lib/j
 import { getLocale } from '@/lib/get-locale';
 import { formatApiErrorMessage, formatMessage, getMessages, type Locale } from '@/lib/i18n';
 import { commentsHref, parsePostSlug, postHref } from '@/lib/routes';
+
+const getPostForRoute = cache(getPost);
+type SlugPageProps = { params: Promise<{ slug: string }> };
+
+export async function generateMetadata({ params }: SlugPageProps): Promise<Metadata> {
+  const { slug } = await params;
+  const route = parsePostSlug(slug);
+  if (!route) return {};
+
+  let post: Post | null;
+  try {
+    post = await getPostForRoute(route.id);
+  } catch (error) {
+    if (!(error instanceof ApiError)) throw error;
+    return {};
+  }
+  if (!post) return {};
+
+  const messages = getMessages(await getLocale());
+  const title = route.kind === 'comments'
+    ? `${messages.comments}: ${post.title} · ${messages.metadataTitle}`
+    : `${post.title} · ${messages.metadataTitle}`;
+  const description = route.kind === 'comments'
+    ? `${messages.comments}: ${post.title}`
+    : post.body.trim().replace(/\s+/g, ' ');
+
+  return { title, description, openGraph: { title, description } };
+}
 
 async function CommentsContent({ postId, locale }: { postId: number; locale: Locale }) {
   const messages = getMessages(locale);
@@ -39,7 +68,7 @@ async function CommentsContent({ postId, locale }: { postId: number; locale: Loc
   return <CommentList key={postId} postId={postId} initialComments={comments} locale={locale} />;
 }
 
-export default async function SlugPage({ params }: { params: Promise<{ slug: string }> }) {
+export default async function SlugPage({ params }: SlugPageProps) {
   const locale = await getLocale();
   const messages = getMessages(locale);
   const { slug } = await params;
@@ -50,7 +79,7 @@ export default async function SlugPage({ params }: { params: Promise<{ slug: str
 
   let post: Post | null;
   try {
-    post = await getPost(route.id);
+    post = await getPostForRoute(route.id);
   } catch (error) {
     if (!(error instanceof ApiError)) {
       throw error;
