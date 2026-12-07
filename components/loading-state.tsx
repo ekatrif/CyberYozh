@@ -1,16 +1,13 @@
-import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
-import Button from '@mui/material/Button';
 import Card from '@mui/material/Card';
 import CardContent from '@mui/material/CardContent';
 import MuiLink from '@mui/material/Link';
 import Skeleton from '@mui/material/Skeleton';
-import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
-import { commentBodySx, commentCardContentSx, commentEmailSx, commentFormButtonSx, commentFormCardSx, commentFormContentSx, commentFormDescriptionSx, commentFormGridSx, commentFormTitleSx, commentNameSx, commentsCountSx, commentsGridSx, commentsTitleSx } from '@/components/comment-layout';
-import { postCardContentSx, postCardSx, postExcerptSx, postGridSx, postNumberSx, postTitleSx, showMoreButtonSx } from '@/components/post-card-layout';
+import { commentBodySx, commentCardContentSx, commentEmailSx, commentFormCardSx, commentFormContentSx, commentFormDescriptionSx, commentFormGridSx, commentFormTitleSx, commentNameSx, commentsCountSx, commentsGridSx, commentsTitleSx } from '@/components/comment-layout';
+import { DeferredMuiStyles } from '@/components/deferred-mui-styles';
+import { postCardContentSx, postCardSx, postExcerptSx, postGridSx, postNumberSx, postTitleSx } from '@/components/post-card-layout';
 import { POSTS_PAGE_SIZE } from '@/lib/constants';
-import { getMessages, type Locale } from '@/lib/i18n';
 
 type LoadingStateProps = { text: string };
 
@@ -19,17 +16,6 @@ function LoadingStatus({ text }: LoadingStateProps) {
     <Typography component="p" role="status" aria-live="polite" color="text.secondary" sx={{ fontWeight: 700, mb: 2 }}>
       {text}
     </Typography>
-  );
-}
-
-// Keep styles for deferred API states in the first HTML chunk, before Suspense resolves.
-function FeedbackStylePreload() {
-  return (
-    <div hidden>
-      <Alert severity="info" role="none">·</Alert>
-      <Alert severity="error" role="none">·</Alert>
-      <Button component="a" href="/" variant="outlined" sx={{ mt: 2 }}>·</Button>
-    </div>
   );
 }
 
@@ -58,17 +44,12 @@ export function PostsLoadingState({ text }: LoadingStateProps) {
           </Card>
         ))}
       </Box>
-      {/* The loaded list uses this MUI button variant after the stream completes. */}
-      <div hidden>
-        <Button variant="contained" sx={showMoreButtonSx}>{text}</Button>
-      </div>
-      <FeedbackStylePreload />
+      <DeferredMuiStyles page="posts" />
     </>
   );
 }
 
-export function CommentsLoadingState({ text, locale }: LoadingStateProps & { locale: Locale }) {
-  const messages = getMessages(locale);
+export function CommentsLoadingState({ text }: LoadingStateProps) {
   return (
     <>
       <LoadingStatus text={text} />
@@ -87,15 +68,6 @@ export function CommentsLoadingState({ text, locale }: LoadingStateProps & { loc
               <Skeleton animation="wave" variant="rounded" height={128} />
               <Skeleton animation="wave" variant="rounded" width={180} height={44} />
             </Box>
-            {/* Register the form field styles before comments stream into the page. */}
-            <div hidden>
-              <Box component="form" sx={commentFormGridSx}>
-                <TextField label={messages.name} autoComplete="name" required fullWidth />
-                <TextField label={messages.email} type="email" autoComplete="email" required fullWidth />
-                <TextField label={messages.comment} multiline minRows={4} required fullWidth />
-                <Button type="submit" variant="contained" sx={commentFormButtonSx}>{messages.submitComment}</Button>
-              </Box>
-            </div>
           </CardContent>
         </Card>
         <Typography component="div" variant="h2" sx={commentsTitleSx}>
@@ -121,7 +93,7 @@ export function CommentsLoadingState({ text, locale }: LoadingStateProps & { loc
           ))}
         </Box>
       </Box>
-      <FeedbackStylePreload />
+      <DeferredMuiStyles page="comments" />
     </>
   );
 }

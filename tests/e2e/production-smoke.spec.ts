@@ -39,3 +39,28 @@ test('returns HTTP 404 for invalid and missing post IDs', async ({ page }) => {
     await expect(page.getByRole('heading', { name: 'Страница не найдена' })).toBeVisible();
   }
 });
+
+test('keeps streamed MUI styles in the document head across loaded and fallback states', async ({ request }) => {
+  const cases = [
+    { route: '/', control: {} },
+    { route: '/', control: { posts: 'empty' } },
+    { route: '/', control: { posts: 'error' } },
+    { route: '/post-1-comments', control: {} },
+    { route: '/post-1-comments', control: { comments: 'empty' } },
+    { route: '/post-1-comments', control: { comments: 'error' } },
+  ];
+
+  for (const { route, control } of cases) {
+    const configured = await request.post(`${mockUrl}/__control`, { data: { reset: true, ...control } });
+    expect(configured.ok()).toBeTruthy();
+
+    const response = await request.get(route);
+    expect(response.status()).toBe(200);
+    const html = await response.text();
+    const bodyStart = html.indexOf('<body');
+    expect(bodyStart, `Missing body on ${route} with ${JSON.stringify(control)}`).toBeGreaterThan(-1);
+    expect(html.slice(0, bodyStart)).toMatch(/<style\b[^>]*data-emotion=/);
+    expect(html.slice(bodyStart), `Late MUI style on ${route} with ${JSON.stringify(control)}`)
+      .not.toMatch(/<style\b[^>]*data-emotion=/);
+  }
+});

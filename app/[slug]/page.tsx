@@ -83,7 +83,7 @@ export default async function SlugPage({ params }: { params: Promise<{ slug: str
     return (
       <Container component="main" maxWidth={false} className="page-shell">
         <PageHeading eyebrow={formatMessage(messages.postNumber, route.id)} title={messages.comments} description={post.title} />
-        <Suspense fallback={<CommentsLoadingState text={messages.loadingComments} locale={locale} />}>
+        <Suspense fallback={<CommentsLoadingState text={messages.loadingComments} />}>
           <CommentsContent postId={route.id} locale={locale} />
         </Suspense>
         <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 3, mt: 5 }}>
