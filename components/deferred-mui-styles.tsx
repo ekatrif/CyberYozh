@@ -8,7 +8,7 @@ import { showMoreButtonSx } from '@/components/post-card-layout';
 // used by that UI in the fallback so Emotion includes their styles in the head.
 export function DeferredMuiStyles({ page }: { page: 'posts' | 'comments' }) {
   return (
-    <div hidden aria-hidden="true">
+    <div hidden>
       <Alert severity="info">·</Alert>
       <Alert severity="error">·</Alert>
       <Button component="a" href="/" variant="outlined" sx={{ mt: 2 }}>·</Button>
