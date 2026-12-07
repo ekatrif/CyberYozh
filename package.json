@@ -13,6 +13,7 @@
     "lint": "eslint .",
     "test:unit": "vitest run",
     "test:e2e": "playwright test",
+    "test:prod": "E2E_PRODUCTION=1 NEXT_PUBLIC_JSONPLACEHOLDER_URL=http://127.0.0.1:4319 npm run build && E2E_PRODUCTION=1 playwright test",
     "test:smoke": "E2E_LIVE=1 playwright test",
     "screenshots": "CAPTURE_SCREENSHOTS=1 playwright test"
   },
